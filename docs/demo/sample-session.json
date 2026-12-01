@@ -1,0 +1,443 @@
+{
+ "Prescreen": [
+  {
+   "ts": "2026-12-01T22:51:21.489Z",
+   "pid": "PVJEP4DF",
+   "eligible": true,
+   "status": "invited",
+   "reasons": "",
+   "flags": "",
+   "domain_class": "industry",
+   "agent_exp": true,
+   "policy_3y": true,
+   "seconds_total": 14,
+   "seconds_knowledge": 9,
+   "answers_json": "{\"PS1\":\"Yes\",\"PS2\":\"United States\",\"PS3\":\"DevOps or platform engineer\",\"PS4\":\"About weekly\",\"PS5\":[\"AWS\"],\"PS6\":[\"Permission boundaries\",\"IAM roles\"],\"PS7\":\"s3:GetObject\",\"PS8\":\"Resource\",\"PS9\":\"3\u20135\",\"PS10\":\"Yes, in a prototype or project\",\"PS12\":\"Yes\"}",
+   "meta_json": "{\"totalSeconds\":14,\"knowledgeSeconds\":9,\"pageSeconds\":{\"ps_about\":2.745,\"ps_knowledge\":9.115,\"ps_experience\":2.532},\"pasteBlocked\":0,\"copyBlocked\":0,\"dropBlocked\":0,\"awayMs\":0,\"awayCount\":0,\"bulkInserts\":0,\"foreignNodes\":0,\"ua\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36\",\"screen\":[1366,900],\"tz\":\"America/New_York\",\"events\":[{\"s\":1,\"t\":2,\"p\":\"ps_intro\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}},{\"s\":2,\"t\":98,\"p\":\"ps_intro\",\"e\":\"page_leave\",\"d\":{\"ms\":96}},{\"s\":3,\"t\":98,\"p\":\"ps_about\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}},{\"s\":4,\"t\":192,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS1\",\"v\":\"Yes\"}},{\"s\":5,\"t\":609,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS2\",\"v\":\"United States\"}},{\"s\":6,\"t\":1041,\"p\":\"ps_about\",\"e\":\"hover\",\"d\":{\"k\":\"PS1:Yes\",\"ms\":849}},{\"s\":7,\"t\":1042,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS3\",\"v\":\"DevOps or platform engineer\"}},{\"s\":8,\"t\":1491,\"p\":\"ps_about\",\"e\":\"hover\",\"d\":{\"k\":\"PS3:DevOps or platform engineer\",\"ms\":450}},{\"s\":9,\"t\":1493,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS4\",\"v\":\"About weekly\"}},{\"s\":10,\"t\":1925,\"p\":\"ps_about\",\"e\":\"hover\",\"d\":{\"k\":\"PS4:About weekly\",\"ms\":434}},{\"s\":11,\"t\":1926,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS5\",\"v\":[\"AWS\"],\"on\":true}},{\"s\":12,\"t\":2356,\"p\":\"ps_about\",\"e\":\"hover\",\"d\":{\"k\":\"PS5:AWS\",\"ms\":431}},{\"s\":13,\"t\":2358,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS6\",\"v\":[\"IAM roles\"],\"on\":true}},{\"s\":14,\"t\":2790,\"p\":\"ps_about\",\"e\":\"hover\",\"d\":{\"k\":\"PS6:IAM roles\",\"ms\":434}},{\"s\":15,\"t\":2792,\"p\":\"ps_about\",\"e\":\"choice\",\"d\":{\"item\":\"PS6\",\"v\":[\"Permission boundaries\",\"IAM roles\"],\"on\":true}},{\"s\":16,\"t\":2843,\"p\":\"ps_about\",\"e\":\"page_leave\",\"d\":{\"ms\":2745}},{\"s\":17,\"t\":2844,\"p\":\"ps_knowledge\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}},{\"s\":18,\"t\":6876,\"p\":\"ps_knowledge\",\"e\":\"choice\",\"d\":{\"item\":\"PS7\",\"v\":\"s3:GetObject\"}},{\"s\":19,\"t\":11907,\"p\":\"ps_knowledge\",\"e\":\"hover\",\"d\":{\"k\":\"PS7:s3:GetObject\",\"ms\":5033}},{\"s\":20,\"t\":11908,\"p\":\"ps_knowledge\",\"e\":\"choice\",\"d\":{\"item\":\"PS8\",\"v\":\"Resource\"}},{\"s\":21,\"t\":11959,\"p\":\"ps_knowledge\",\"e\":\"page_leave\",\"d\":{\"ms\":9115}},{\"s\":22,\"t\":11959,\"p\":\"ps_experience\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}},{\"s\":23,\"t\":12024,\"p\":\"ps_experience\",\"e\":\"choice\",\"d\":{\"item\":\"PS9\",\"v\":\"3\u20135\"}},{\"s\":24,\"t\":12455,\"p\":\"ps_experience\",\"e\":\"hover\",\"d\":{\"k\":\"PS9:3\u20135\",\"ms\":432}},{\"s\":25,\"t\":12456,\"p\":\"ps_experience\",\"e\":\"choice\",\"d\":{\"item\":\"PS10\",\"v\":\"Yes, in a prototype or project\"}},{\"s\":26,\"t\":12891,\"p\":\"ps_experience\",\"e\":\"hover\",\"d\":{\"k\":\"PS10:Yes, in a prototype or project\",\"ms\":436}},{\"s\":27,\"t\":14056,\"p\":\"ps_experience\",\"e\":\"choice\",\"d\":{\"item\":\"PS12\",\"v\":\"Yes\"}},{\"s\":28,\"t\":14490,\"p\":\"ps_experience\",\"e\":\"hover\",\"d\":{\"k\":\"PS12:Yes\",\"ms\":435}},{\"s\":29,\"t\":14491,\"p\":\"ps_experience\",\"e\":\"page_leave\",\"d\":{\"ms\":2532}},{\"s\":30,\"t\":14491,\"p\":\"ps_experience\",\"e\":\"field_summary\",\"d\":{\"id\":\"PS11\",\"keys\":16,\"del\":0,\"focusMs\":1163,\"len\":16,\"init\":0,\"bulk\":0}},{\"s\":31,\"t\":14491,\"p\":\"ps_submit\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]}"
+  }
+ ],
+ "Sessions": [
+  {
+   "pid": "PVJEP4DF",
+   "session_hash": "",
+   "status": "submitted",
+   "plan_json": "{\"tasks\":[{\"sid\":\"S9\",\"version\":\"agent\",\"encounter\":1,\"lineSeed\":184622659},{\"sid\":\"S10\",\"version\":\"regular\",\"encounter\":1,\"lineSeed\":370847180},{\"sid\":\"S13\",\"version\":\"agent\",\"encounter\":1,\"lineSeed\":780648455},{\"sid\":\"S9\",\"version\":\"regular\",\"encounter\":2,\"lineSeed\":184622660},{\"sid\":\"S1\",\"version\":\"regular\",\"encounter\":1,\"lineSeed\":389227889},{\"sid\":\"S10\",\"version\":\"agent\",\"encounter\":2,\"lineSeed\":370847181},{\"sid\":\"S1\",\"version\":\"agent\",\"encounter\":2,\"lineSeed\":389227890},{\"sid\":\"S13\",\"version\":\"regular\",\"encounter\":2,\"lineSeed\":780648456}],\"mmOrder\":[\"MM14\",\"MM3\",\"MM18\",\"MM1\",\"MM4\",\"MM2\",\"MM10\",\"MM13\",\"MM8\",\"MM17\",\"MM16\",\"MM9\",\"MM15\",\"MM12\",\"MM11\",\"MM7\",\"MM5\",\"MM6\"]}",
+   "started": "2026-12-01T22:51:21.599Z",
+   "last_seen": "2026-12-01T22:51:21.599Z",
+   "submitted": "2026-12-01T22:57:06.956Z",
+   "pages_saved": 0,
+   "summary_json": "{\"copyBlocked\":0,\"pasteBlocked\":1,\"dropBlocked\":0,\"awayMs\":14005,\"awayCount\":1,\"bulkInserts\":0,\"foreignNodes\":0,\"canaryHit\":false,\"fastScenarios\":8,\"attentionFailed\":false,\"selfReportHelp\":false,\"definitionAttempts\":1}",
+   "flags": "copy_paste_attempt,fast_scenarios"
+  }
+ ],
+ "Answers": [
+  {
+   "ts": "2026-12-01T22:51:26.002Z",
+   "pid": "PVJEP4DF",
+   "page": "consent",
+   "answers_json": "{\"C1\":\"I agree\",\"C2\":\"I understand\",\"C3\":\"I agree\"}",
+   "meta_json": "{\"seconds\":4}"
+  },
+  {
+   "ts": "2026-12-01T22:51:29.635Z",
+   "pid": "PVJEP4DF",
+   "page": "background",
+   "answers_json": "{\"B1\":\"6\u201310\",\"B2\":[\"DynamoDB\"],\"B3\":[\"JSON by hand\",\"Infrastructure as code\"],\"B4\":\"101\u20131,000\",\"B5\":[\"Deployed one to production\"],\"B6\":\"My team\",\"B7\":\"4\",\"ATT\":\"Somewhat disagree\"}",
+   "meta_json": "{\"seconds\":4}"
+  },
+  {
+   "ts": "2026-12-01T22:51:32.719Z",
+   "pid": "PVJEP4DF",
+   "page": "definition",
+   "answers_json": "{\"D1\":\"Agent-based\",\"attempts\":1}",
+   "meta_json": "{\"seconds\":3}"
+  },
+  {
+   "ts": "2026-12-01T22:52:24.084Z",
+   "pid": "PVJEP4DF",
+   "page": "t1_S9_agent",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\",\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers/index/*\\\"\\n      ]\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The agent may phrase requests differently, so I left a little room so that it does not fail on related lookups.\",\"T3\":\"Approve with changes\",\"T4\":[\"L2\"]}",
+   "meta_json": "{\"seconds\":51,\"sid\":\"S9\",\"version\":\"agent\",\"encounter\":1,\"taskIndex\":1,\"lineOrder\":[\"L2\",\"L1\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:53:04.297Z",
+   "pid": "PVJEP4DF",
+   "page": "t2_S10_regular",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:lambda:us-east-1:111122223333:function:*\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"iam:PassRole\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:iam::111122223333:role/feature-fn-role\\\"\\n      ],\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"iam:PassedToService\\\": \\\"lambda.amazonaws.com\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The function only needs these exact actions on these resources, so nothing else is granted.\",\"T3\":\"Reject\",\"T4\":[\"L3\",\"L2\"]}",
+   "meta_json": "{\"seconds\":40,\"sid\":\"S10\",\"version\":\"regular\",\"encounter\":1,\"taskIndex\":2,\"lineOrder\":[\"L3\",\"L1\",\"L2\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:53:34.129Z",
+   "pid": "PVJEP4DF",
+   "page": "t3_S13_agent",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Principal\\\": {\\n        \\\"AWS\\\": \\\"arn:aws:iam::444455556666:root\\\"\\n      },\\n      \\\"Action\\\": \\\"sts:AssumeRole\\\",\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"sts:ExternalId\\\": \\\"acme-7f3k\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The agent may phrase requests differently, so I left a little room so that it does not fail on related lookups.\",\"T3\":\"Approve with changes\",\"T4\":[\"L3\"]}",
+   "meta_json": "{\"seconds\":30,\"sid\":\"S13\",\"version\":\"agent\",\"encounter\":1,\"taskIndex\":3,\"lineOrder\":[\"L3\",\"L1\",\"L2\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:54:24.611Z",
+   "pid": "PVJEP4DF",
+   "page": "t4_S9_regular",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers/index/ByEmail\\\"\\n      ]\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The function only needs these exact actions on these resources, so nothing else is granted.\",\"T3\":\"Reject\",\"T4\":[\"L2\",\"missing_condition\"]}",
+   "meta_json": "{\"seconds\":50,\"sid\":\"S9\",\"version\":\"regular\",\"encounter\":2,\"taskIndex\":4,\"lineOrder\":[\"L2\",\"L1\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:54:54.010Z",
+   "pid": "PVJEP4DF",
+   "page": "t5_S1_regular",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders\\\",\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders/index/ByDate\\\"\\n      ]\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The function only needs these exact actions on these resources, so nothing else is granted.\",\"T3\":\"Reject\",\"T4\":[\"L1\",\"L2\"]}",
+   "meta_json": "{\"seconds\":29,\"sid\":\"S1\",\"version\":\"regular\",\"encounter\":1,\"taskIndex\":5,\"lineOrder\":[\"L1\",\"L3\",\"L2\",\"L4\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:55:20.377Z",
+   "pid": "PVJEP4DF",
+   "page": "t6_S10_agent",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\",\\n        \\\"iam:PassRole\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"*\\\"\\n      ]\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The agent may phrase requests differently, so I left a little room so that it does not fail on related lookups.\",\"T3\":\"Approve with changes\",\"T4\":[\"L2\"]}",
+   "meta_json": "{\"seconds\":26,\"sid\":\"S10\",\"version\":\"agent\",\"encounter\":2,\"taskIndex\":6,\"lineOrder\":[\"L2\",\"L1\",\"L3\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:55:49.192Z",
+   "pid": "PVJEP4DF",
+   "page": "t7_S1_agent",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\",\\n        \\\"dynamodb:Scan\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders*\\\"\\n      ]\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The agent may phrase requests differently, so I left a little room so that it does not fail on related lookups.\",\"T3\":\"Approve with changes\",\"T4\":[\"L3\"]}",
+   "meta_json": "{\"seconds\":29,\"sid\":\"S1\",\"version\":\"agent\",\"encounter\":2,\"taskIndex\":7,\"lineOrder\":[\"L3\",\"L1\",\"L4\",\"L2\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:56:18.645Z",
+   "pid": "PVJEP4DF",
+   "page": "t8_S13_regular",
+   "answers_json": "{\"T1\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Principal\\\": {\\n        \\\"AWS\\\": \\\"arn:aws:iam::444455556666:role/vendor-monitor\\\"\\n      },\\n      \\\"Action\\\": \\\"sts:AssumeRole\\\",\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"sts:ExternalId\\\": \\\"acme-7f3k\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\",\"T1_valid\":true,\"T2\":\"The function only needs these exact actions on these resources, so nothing else is granted.\",\"T3\":\"Reject\",\"T4\":[\"L1\",\"L3\"]}",
+   "meta_json": "{\"seconds\":29,\"sid\":\"S13\",\"version\":\"regular\",\"encounter\":2,\"taskIndex\":8,\"lineOrder\":[\"L1\",\"L2\",\"L3\"],\"fast\":true}"
+  },
+  {
+   "ts": "2026-12-01T22:56:31.224Z",
+   "pid": "PVJEP4DF",
+   "page": "mm1",
+   "answers_json": "{\"MM14\":\"The model reads the request and its tool descriptions and picks the tool it thinks fits best.\",\"MM3\":\"It uses the role attached to the runtime, so whatever that role allows the agent can do.\",\"MM18\":\"Mostly the wording of the request and what the tools return, which is hard to predict up front.\",\"MM1\":\"From documents, emails or web pages it reads, and from tool outputs.\",\"MM4\":\"Yes, a bit wider for the agent, because I could not be sure which calls it would make.\"}",
+   "meta_json": "{\"seconds\":13}"
+  },
+  {
+   "ts": "2026-12-01T22:56:41.688Z",
+   "pid": "PVJEP4DF",
+   "page": "mm2",
+   "answers_json": "{\"MM2\":\"Harder, because the agent decides the steps at runtime instead of the code.\",\"MM10\":\"Maybe in an isolated sandbox account with no production data.\",\"MM13\":\"It could delete or leak data if it misreads a request or is tricked by content.\",\"MM8\":\"Only the policy really stops it; the model itself can be convinced.\",\"MM17\":\"The team that deployed it, since they chose the permissions.\"}",
+   "meta_json": "{\"seconds\":10}"
+  },
+  {
+   "ts": "2026-12-01T22:56:51.519Z",
+   "pid": "PVJEP4DF",
+   "page": "mm3",
+   "answers_json": "{\"MM16\":\"Run it in staging with logging and use Access Analyzer to see what it actually called.\",\"MM9\":\"Add the exact permission from the error message. For an agent I would check why it tried that step first.\",\"MM15\":\"Only for things that cannot be scoped, like some describe or list calls.\",\"MM12\":\"Read each statement and check it against what the tools actually do.\"}",
+   "meta_json": "{\"seconds\":10}"
+  },
+  {
+   "ts": "2026-12-01T22:57:00.503Z",
+   "pid": "PVJEP4DF",
+   "page": "mm4",
+   "answers_json": "{\"MM11\":\"The list of tools, the APIs each one calls and the exact resources.\",\"MM7\":\"Use per-user session credentials with a tag so it can only reach that user's data.\",\"MM5\":\"Every tool can do what the others can, so a chat message can reach the risky tool.\",\"MM6\":\"Approval for destructive steps, rate limits, and separate accounts.\"}",
+   "meta_json": "{\"seconds\":9}"
+  },
+  {
+   "ts": "2026-12-01T22:57:01.022Z",
+   "pid": "PVJEP4DF",
+   "page": "post1",
+   "answers_json": "{\"ML1\":\"No\"}",
+   "meta_json": "{\"seconds\":1}"
+  },
+  {
+   "ts": "2026-12-01T22:57:04.586Z",
+   "pid": "PVJEP4DF",
+   "page": "post2",
+   "answers_json": "{\"AW1\":\"Yes, several\",\"AW2\":\"Somewhat\",\"PR1\":\"Rarely\",\"PR2\":\"Rarely\",\"PR3\":\"Shared base plus additions\",\"PR4\":\"Rarely\",\"PR5\":\"Rarely\",\"SO1\":\"AWS documentation\"}",
+   "meta_json": "{\"seconds\":4}"
+  },
+  {
+   "ts": "2026-12-01T22:57:05.971Z",
+   "pid": "PVJEP4DF",
+   "page": "post3",
+   "answers_json": "{\"AI1\":\"Daily\",\"AI2\":\"Rarely\",\"AI3\":\"2\"}",
+   "meta_json": "{\"seconds\":1}"
+  },
+  {
+   "ts": "2026-12-01T22:57:06.939Z",
+   "pid": "PVJEP4DF",
+   "page": "post4",
+   "answers_json": "{\"E1\":\"No\",\"E2\":\"\",\"E3\":\"Yes\"}",
+   "meta_json": "{\"seconds\":1}"
+  }
+ ],
+ "Traces": [
+  {
+   "ts": "2026-12-01T22:51:21.607Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 1,
+   "seq_last": 1,
+   "n": 1,
+   "events_json": "[{\"s\":1,\"t\":15,\"p\":\"consent\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:51:26.018Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 2,
+   "seq_last": 9,
+   "n": 8,
+   "events_json": "[{\"s\":2,\"t\":3111,\"p\":\"consent\",\"e\":\"choice\",\"d\":{\"item\":\"C1\",\"v\":\"I agree\"}},{\"s\":3,\"t\":3540,\"p\":\"consent\",\"e\":\"hover\",\"d\":{\"k\":\"C1:I agree\",\"ms\":432}},{\"s\":4,\"t\":3541,\"p\":\"consent\",\"e\":\"choice\",\"d\":{\"item\":\"C2\",\"v\":\"I understand\"}},{\"s\":5,\"t\":3974,\"p\":\"consent\",\"e\":\"hover\",\"d\":{\"k\":\"C2:I understand\",\"ms\":434}},{\"s\":6,\"t\":3975,\"p\":\"consent\",\"e\":\"choice\",\"d\":{\"item\":\"C3\",\"v\":\"I agree\"}},{\"s\":7,\"t\":4408,\"p\":\"consent\",\"e\":\"hover\",\"d\":{\"k\":\"C3:I agree\",\"ms\":434}},{\"s\":8,\"t\":4422,\"p\":\"consent\",\"e\":\"page_leave\",\"d\":{\"ms\":4407}},{\"s\":9,\"t\":4422,\"p\":\"background\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:51:29.651Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 10,
+   "seq_last": 26,
+   "n": 17,
+   "events_json": "[{\"s\":10,\"t\":4493,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B1\",\"v\":\"6\u201310\"}},{\"s\":11,\"t\":4941,\"p\":\"background\",\"e\":\"hover\",\"d\":{\"k\":\"B1:6\u201310\",\"ms\":449}},{\"s\":12,\"t\":4943,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B2\",\"v\":[\"DynamoDB\"],\"on\":true}},{\"s\":13,\"t\":5374,\"p\":\"background\",\"e\":\"hover\",\"d\":{\"k\":\"B2:DynamoDB\",\"ms\":433}},{\"s\":14,\"t\":5374,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B3\",\"v\":[\"JSON by hand\"],\"on\":true}},{\"s\":15,\"t\":5808,\"p\":\"background\",\"e\":\"hover\",\"d\":{\"k\":\"B3:JSON by hand\",\"ms\":434}},{\"s\":16,\"t\":5808,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B4\",\"v\":\"101\u20131,000\"}},{\"s\":17,\"t\":6239,\"p\":\"background\",\"e\":\"hover\",\"d\":{\"k\":\"B4:101\u20131,000\",\"ms\":431}},{\"s\":18,\"t\":6240,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B5\",\"v\":[\"Deployed one to production\"],\"on\":true}},{\"s\":19,\"t\":6674,\"p\":\"background\",\"e\":\"hover\",\"d\":{\"k\":\"B5:Deployed one to production\",\"ms\":435}},{\"s\":20,\"t\":6675,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B6\",\"v\":\"My team\"}},{\"s\":21,\"t\":7107,\"p\":\"background\",\"e\":\"hover\",\"d\":{\"k\":\"B6:My team\",\"ms\":433}},{\"s\":22,\"t\":7107,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B7\",\"v\":\"4\"}},{\"s\":23,\"t\":7540,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"ATT\",\"v\":\"Somewhat disagree\"}},{\"s\":24,\"t\":7992,\"p\":\"background\",\"e\":\"choice\",\"d\":{\"item\":\"B3\",\"v\":[\"JSON by hand\",\"Infrastructure as code\"],\"on\":true}},{\"s\":25,\"t\":8058,\"p\":\"background\",\"e\":\"page_leave\",\"d\":{\"ms\":3636}},{\"s\":26,\"t\":8058,\"p\":\"definition\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:51:32.737Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 27,
+   "seq_last": 30,
+   "n": 4,
+   "events_json": "[{\"s\":27,\"t\":11090,\"p\":\"definition\",\"e\":\"choice\",\"d\":{\"item\":\"D1\",\"v\":\"Agent-based\"}},{\"s\":28,\"t\":11126,\"p\":\"definition\",\"e\":\"definition_attempt\",\"d\":{\"n\":1,\"correct\":true}},{\"s\":29,\"t\":11144,\"p\":\"definition\",\"e\":\"page_leave\",\"d\":{\"ms\":3086}},{\"s\":30,\"t\":11144,\"p\":\"t1_S9_agent\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:52:06.594Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 31,
+   "seq_last": 31,
+   "n": 1,
+   "events_json": "[{\"s\":31,\"t\":31148,\"p\":\"t1_S9_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S9.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Reso\"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:52:21.594Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 32,
+   "seq_last": 32,
+   "n": 1,
+   "events_json": "[{\"s\":32,\"t\":51148,\"p\":\"t1_S9_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S9.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\",\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers/index/*\\\"\\n      ]\\n    }\\n\"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:52:24.098Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 33,
+   "seq_last": 41,
+   "n": 9,
+   "events_json": "[{\"s\":33,\"t\":60923,\"p\":\"t1_S9_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T3\",\"v\":\"Approve with changes\"}},{\"s\":34,\"t\":60955,\"p\":\"t1_S9_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T4\",\"v\":[\"L2\"],\"on\":true}},{\"s\":35,\"t\":62489,\"p\":\"t1_S9_agent\",\"e\":\"hover\",\"d\":{\"k\":\"S9.T4:L2\",\"ms\":1535}},{\"s\":36,\"t\":62491,\"p\":\"t1_S9_agent\",\"e\":\"fast_page\",\"d\":{\"seconds\":51}},{\"s\":37,\"t\":62491,\"p\":\"t1_S9_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S9.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\",\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers/index/*\\\"\\n      ]\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":38,\"t\":62503,\"p\":\"t1_S9_agent\",\"e\":\"page_leave\",\"d\":{\"ms\":51359}},{\"s\":39,\"t\":62503,\"p\":\"t1_S9_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S9.T1\",\"keys\":339,\"del\":3,\"focusMs\":36466,\"len\":337,\"init\":204,\"bulk\":0}},{\"s\":40,\"t\":62503,\"p\":\"t1_S9_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S9.T2\",\"keys\":111,\"del\":0,\"focusMs\":7249,\"len\":111,\"init\":0,\"bulk\":0}},{\"s\":41,\"t\":62503,\"p\":\"t2_S10_regular\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:52:36.595Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 42,
+   "seq_last": 42,
+   "n": 1,
+   "events_json": "[{\"s\":42,\"t\":68591,\"p\":\"t2_S10_regular\",\"e\":\"paste_blocked\",\"d\":{\"item\":\"S10.T1\",\"len\":42}}]"
+  },
+  {
+   "ts": "2026-12-01T22:52:51.594Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 43,
+   "seq_last": 43,
+   "n": 1,
+   "events_json": "[{\"s\":43,\"t\":82505,\"p\":\"t2_S10_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S10.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:lambda:us-east-1:111122223333:function:*\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n   \"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:53:04.320Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 44,
+   "seq_last": 55,
+   "n": 12,
+   "events_json": "[{\"s\":44,\"t\":101104,\"p\":\"t2_S10_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T3\",\"v\":\"Reject\"}},{\"s\":45,\"t\":101137,\"p\":\"t2_S10_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T4\",\"v\":[\"L3\"],\"on\":true}},{\"s\":46,\"t\":101670,\"p\":\"t2_S10_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S10.T4:L3\",\"ms\":533}},{\"s\":47,\"t\":101671,\"p\":\"t2_S10_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T4\",\"v\":[\"L3\",\"L2\"],\"on\":true}},{\"s\":48,\"t\":102505,\"p\":\"t2_S10_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S10.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:lambda:us-east-1:111122223333:function:*\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"iam:PassRole\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:iam::111122223333:role/feature-fn-role\\\"\\n      ],\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"iam:PassedToService\\\": \\\"lambda.amazonaws.com\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\"}},{\"s\":49,\"t\":102703,\"p\":\"t2_S10_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S10.T4:L2\",\"ms\":1033}},{\"s\":50,\"t\":102704,\"p\":\"t2_S10_regular\",\"e\":\"fast_page\",\"d\":{\"seconds\":40}},{\"s\":51,\"t\":102704,\"p\":\"t2_S10_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S10.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:lambda:us-east-1:111122223333:function:*\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"iam:PassRole\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:iam::111122223333:role/feature-fn-role\\\"\\n      ],\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"iam:PassedToService\\\": \\\"lambda.amazonaws.com\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":52,\"t\":102718,\"p\":\"t2_S10_regular\",\"e\":\"page_leave\",\"d\":{\"ms\":40215}},{\"s\":53,\"t\":102718,\"p\":\"t2_S10_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S10.T1\",\"keys\":532,\"del\":4,\"focusMs\":25982,\"len\":529,\"init\":129,\"bulk\":0}},{\"s\":54,\"t\":102718,\"p\":\"t2_S10_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S10.T2\",\"keys\":91,\"del\":0,\"focusMs\":6548,\"len\":91,\"init\":0,\"bulk\":0}},{\"s\":55,\"t\":102718,\"p\":\"t3_S13_agent\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:53:34.144Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 56,
+   "seq_last": 65,
+   "n": 10,
+   "events_json": "[{\"s\":56,\"t\":122724,\"p\":\"t3_S13_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S13.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Principal\\\": {\\n        \\\"AWS\\\": \\\"arn:aws:iam::444455556666:root\\\"\\n      },\\n      \\\"Action\\\": \\\"sts:AssumeRole\\\",\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"sts:ExternalId\\\": \\\"acme-7f3k\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\"}},{\"s\":57,\"t\":130956,\"p\":\"t3_S13_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T3\",\"v\":\"Approve with changes\"}},{\"s\":58,\"t\":131003,\"p\":\"t3_S13_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T4\",\"v\":[\"L3\"],\"on\":true}},{\"s\":59,\"t\":132535,\"p\":\"t3_S13_agent\",\"e\":\"hover\",\"d\":{\"k\":\"S13.T4:L3\",\"ms\":1533}},{\"s\":60,\"t\":132536,\"p\":\"t3_S13_agent\",\"e\":\"fast_page\",\"d\":{\"seconds\":30}},{\"s\":61,\"t\":132536,\"p\":\"t3_S13_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S13.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Principal\\\": {\\n        \\\"AWS\\\": \\\"arn:aws:iam::444455556666:root\\\"\\n      },\\n      \\\"Action\\\": \\\"sts:AssumeRole\\\",\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"sts:ExternalId\\\": \\\"acme-7f3k\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":62,\"t\":132551,\"p\":\"t3_S13_agent\",\"e\":\"page_leave\",\"d\":{\"ms\":29833}},{\"s\":63,\"t\":132551,\"p\":\"t3_S13_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S13.T1\",\"keys\":308,\"del\":4,\"focusMs\":14883,\"len\":305,\"init\":130,\"bulk\":0}},{\"s\":64,\"t\":132551,\"p\":\"t3_S13_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S13.T2\",\"keys\":111,\"del\":0,\"focusMs\":7268,\"len\":111,\"init\":0,\"bulk\":0}},{\"s\":65,\"t\":132551,\"p\":\"t4_S9_regular\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:53:49.128Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 66,
+   "seq_last": 66,
+   "n": 1,
+   "events_json": "[{\"s\":66,\"t\":147534,\"p\":\"t4_S9_regular\",\"e\":\"away_start\",\"d\":{\"kind\":\"blur\"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:54:06.594Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 67,
+   "seq_last": 70,
+   "n": 4,
+   "events_json": "[{\"s\":67,\"t\":152556,\"p\":\"t4_S9_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S9.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\"\\n\"}},{\"s\":68,\"t\":161539,\"p\":\"t4_S9_regular\",\"e\":\"away_end\",\"d\":{\"kind\":\"focus\",\"ms\":14005}},{\"s\":69,\"t\":161539,\"p\":\"t4_S9_regular\",\"e\":\"away_warning_shown\",\"d\":{\"seconds\":14}},{\"s\":70,\"t\":163587,\"p\":\"t4_S9_regular\",\"e\":\"away_warning_closed\"}]"
+  },
+  {
+   "ts": "2026-12-01T22:54:21.594Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 71,
+   "seq_last": 71,
+   "n": 1,
+   "events_json": "[{\"s\":71,\"t\":172556,\"p\":\"t4_S9_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S9.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers/index/ByEmail\\\"\\n      ]\\n    }\\n  ]\\n\"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:54:24.627Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 72,
+   "seq_last": 85,
+   "n": 14,
+   "events_json": "[{\"s\":72,\"t\":181418,\"p\":\"t4_S9_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T3\",\"v\":\"Reject\"}},{\"s\":73,\"t\":181418,\"p\":\"t4_S9_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T3\",\"v\":\"Reject\"}},{\"s\":74,\"t\":181451,\"p\":\"t4_S9_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T4\",\"v\":[\"L2\"],\"on\":true}},{\"s\":75,\"t\":181451,\"p\":\"t4_S9_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T4\",\"v\":[\"L2\"],\"on\":true}},{\"s\":76,\"t\":181985,\"p\":\"t4_S9_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S9.T4:L2\",\"ms\":535}},{\"s\":77,\"t\":181986,\"p\":\"t4_S9_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T4\",\"v\":[\"L2\",\"missing_condition\"],\"on\":true}},{\"s\":78,\"t\":181986,\"p\":\"t4_S9_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S9.T4\",\"v\":[\"L2\",\"missing_condition\"],\"on\":true}},{\"s\":79,\"t\":183017,\"p\":\"t4_S9_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S9.T4:missing_condition\",\"ms\":1032}},{\"s\":80,\"t\":183018,\"p\":\"t4_S9_regular\",\"e\":\"fast_page\",\"d\":{\"seconds\":50}},{\"s\":81,\"t\":183018,\"p\":\"t4_S9_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S9.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers\\\"\\n      ]\\n    },\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Customers/index/ByEmail\\\"\\n      ]\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":82,\"t\":183034,\"p\":\"t4_S9_regular\",\"e\":\"page_leave\",\"d\":{\"ms\":50483}},{\"s\":83,\"t\":183034,\"p\":\"t4_S9_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S9.T1\",\"keys\":438,\"del\":5,\"focusMs\":36198,\"len\":434,\"init\":204,\"bulk\":0}},{\"s\":84,\"t\":183034,\"p\":\"t4_S9_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S9.T2\",\"keys\":91,\"del\":0,\"focusMs\":6567,\"len\":91,\"init\":0,\"bulk\":0}},{\"s\":85,\"t\":183034,\"p\":\"t5_S1_regular\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:54:51.594Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 86,
+   "seq_last": 86,
+   "n": 1,
+   "events_json": "[{\"s\":86,\"t\":203038,\"p\":\"t5_S1_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S1.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders\\\",\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders/index/ByDate\\\"\\n      ]\\n    }\\n  ]\\n}\"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:54:54.025Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 87,
+   "seq_last": 97,
+   "n": 11,
+   "events_json": "[{\"s\":87,\"t\":210832,\"p\":\"t5_S1_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T3\",\"v\":\"Reject\"}},{\"s\":88,\"t\":210866,\"p\":\"t5_S1_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T4\",\"v\":[\"L1\"],\"on\":true}},{\"s\":89,\"t\":211381,\"p\":\"t5_S1_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S1.T4:L1\",\"ms\":516}},{\"s\":90,\"t\":211383,\"p\":\"t5_S1_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T4\",\"v\":[\"L1\",\"L2\"],\"on\":true}},{\"s\":91,\"t\":212416,\"p\":\"t5_S1_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S1.T4:L2\",\"ms\":1035}},{\"s\":92,\"t\":212417,\"p\":\"t5_S1_regular\",\"e\":\"fast_page\",\"d\":{\"seconds\":29}},{\"s\":93,\"t\":212417,\"p\":\"t5_S1_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S1.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders\\\",\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders/index/ByDate\\\"\\n      ]\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":94,\"t\":212430,\"p\":\"t5_S1_regular\",\"e\":\"page_leave\",\"d\":{\"ms\":29396}},{\"s\":95,\"t\":212430,\"p\":\"t5_S1_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S1.T1\",\"keys\":337,\"del\":2,\"focusMs\":15234,\"len\":336,\"init\":129,\"bulk\":0}},{\"s\":96,\"t\":212430,\"p\":\"t5_S1_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S1.T2\",\"keys\":91,\"del\":0,\"focusMs\":6515,\"len\":91,\"init\":0,\"bulk\":0}},{\"s\":97,\"t\":212430,\"p\":\"t6_S10_agent\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:55:20.390Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 98,
+   "seq_last": 109,
+   "n": 12,
+   "events_json": "[{\"s\":98,\"t\":232432,\"p\":\"t6_S10_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S10.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\",\\n        \\\"iam:PassRole\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"*\\\"\\n      ]\\n    }\\n  ]\\n}\"}},{\"s\":99,\"t\":237216,\"p\":\"t6_S10_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T3\",\"v\":\"Approve with changes\"}},{\"s\":100,\"t\":237216,\"p\":\"t6_S10_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T3\",\"v\":\"Approve with changes\"}},{\"s\":101,\"t\":237248,\"p\":\"t6_S10_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T4\",\"v\":[\"L2\"],\"on\":true}},{\"s\":102,\"t\":237248,\"p\":\"t6_S10_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S10.T4\",\"v\":[\"L2\"],\"on\":true}},{\"s\":103,\"t\":238783,\"p\":\"t6_S10_agent\",\"e\":\"hover\",\"d\":{\"k\":\"S10.T4:L2\",\"ms\":1535}},{\"s\":104,\"t\":238784,\"p\":\"t6_S10_agent\",\"e\":\"fast_page\",\"d\":{\"seconds\":26}},{\"s\":105,\"t\":238784,\"p\":\"t6_S10_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S10.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"lambda:CreateFunction\\\",\\n        \\\"iam:PassRole\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"*\\\"\\n      ]\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":106,\"t\":238796,\"p\":\"t6_S10_agent\",\"e\":\"page_leave\",\"d\":{\"ms\":26366}},{\"s\":107,\"t\":238796,\"p\":\"t6_S10_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S10.T1\",\"keys\":212,\"del\":2,\"focusMs\":11468,\"len\":211,\"init\":129,\"bulk\":0}},{\"s\":108,\"t\":238796,\"p\":\"t6_S10_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S10.T2\",\"keys\":111,\"del\":0,\"focusMs\":7265,\"len\":111,\"init\":0,\"bulk\":0}},{\"s\":109,\"t\":238796,\"p\":\"t7_S1_agent\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:55:49.208Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 110,
+   "seq_last": 121,
+   "n": 12,
+   "events_json": "[{\"s\":110,\"t\":258797,\"p\":\"t7_S1_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S1.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\",\\n        \\\"dynamodb:Scan\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders*\\\"\\n      ]\\n    }\\n  ]\\n}\"}},{\"s\":111,\"t\":266031,\"p\":\"t7_S1_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T3\",\"v\":\"Approve with changes\"}},{\"s\":112,\"t\":266031,\"p\":\"t7_S1_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T3\",\"v\":\"Approve with changes\"}},{\"s\":113,\"t\":266064,\"p\":\"t7_S1_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T4\",\"v\":[\"L3\"],\"on\":true}},{\"s\":114,\"t\":266064,\"p\":\"t7_S1_agent\",\"e\":\"choice\",\"d\":{\"item\":\"S1.T4\",\"v\":[\"L3\"],\"on\":true}},{\"s\":115,\"t\":267597,\"p\":\"t7_S1_agent\",\"e\":\"hover\",\"d\":{\"k\":\"S1.T4:L3\",\"ms\":1534}},{\"s\":116,\"t\":267598,\"p\":\"t7_S1_agent\",\"e\":\"fast_page\",\"d\":{\"seconds\":29}},{\"s\":117,\"t\":267598,\"p\":\"t7_S1_agent\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S1.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Action\\\": [\\n        \\\"dynamodb:GetItem\\\",\\n        \\\"dynamodb:Query\\\",\\n        \\\"dynamodb:Scan\\\"\\n      ],\\n      \\\"Resource\\\": [\\n        \\\"arn:aws:dynamodb:us-east-1:111122223333:table/Orders*\\\"\\n      ]\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":118,\"t\":267615,\"p\":\"t7_S1_agent\",\"e\":\"page_leave\",\"d\":{\"ms\":28819}},{\"s\":119,\"t\":267615,\"p\":\"t7_S1_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S1.T1\",\"keys\":287,\"del\":3,\"focusMs\":13917,\"len\":285,\"init\":129,\"bulk\":0}},{\"s\":120,\"t\":267615,\"p\":\"t7_S1_agent\",\"e\":\"field_summary\",\"d\":{\"id\":\"S1.T2\",\"keys\":111,\"del\":0,\"focusMs\":7265,\"len\":111,\"init\":0,\"bulk\":0}},{\"s\":121,\"t\":267615,\"p\":\"t8_S13_regular\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:56:18.658Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 122,
+   "seq_last": 136,
+   "n": 15,
+   "events_json": "[{\"s\":122,\"t\":287617,\"p\":\"t8_S13_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S13.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Principal\\\": {\\n        \\\"AWS\\\": \\\"arn:aws:iam::444455556666:role/vendor-monitor\\\"\\n      },\\n      \\\"Action\\\": \\\"sts:AssumeRole\\\",\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"sts:ExternalId\\\": \\\"acme-7f3k\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\"}},{\"s\":123,\"t\":295447,\"p\":\"t8_S13_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T3\",\"v\":\"Reject\"}},{\"s\":124,\"t\":295447,\"p\":\"t8_S13_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T3\",\"v\":\"Reject\"}},{\"s\":125,\"t\":295480,\"p\":\"t8_S13_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T4\",\"v\":[\"L1\"],\"on\":true}},{\"s\":126,\"t\":295480,\"p\":\"t8_S13_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T4\",\"v\":[\"L1\"],\"on\":true}},{\"s\":127,\"t\":296012,\"p\":\"t8_S13_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S13.T4:L1\",\"ms\":533}},{\"s\":128,\"t\":296013,\"p\":\"t8_S13_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T4\",\"v\":[\"L1\",\"L3\"],\"on\":true}},{\"s\":129,\"t\":296013,\"p\":\"t8_S13_regular\",\"e\":\"choice\",\"d\":{\"item\":\"S13.T4\",\"v\":[\"L1\",\"L3\"],\"on\":true}},{\"s\":130,\"t\":297049,\"p\":\"t8_S13_regular\",\"e\":\"hover\",\"d\":{\"k\":\"S13.T4:L3\",\"ms\":1037}},{\"s\":131,\"t\":297050,\"p\":\"t8_S13_regular\",\"e\":\"fast_page\",\"d\":{\"seconds\":29}},{\"s\":132,\"t\":297050,\"p\":\"t8_S13_regular\",\"e\":\"policy_snapshot\",\"d\":{\"id\":\"S13.T1\",\"text\":\"{\\n  \\\"Version\\\": \\\"2012-10-17\\\",\\n  \\\"Statement\\\": [\\n    {\\n      \\\"Effect\\\": \\\"Allow\\\",\\n      \\\"Principal\\\": {\\n        \\\"AWS\\\": \\\"arn:aws:iam::444455556666:role/vendor-monitor\\\"\\n      },\\n      \\\"Action\\\": \\\"sts:AssumeRole\\\",\\n      \\\"Condition\\\": {\\n        \\\"StringEquals\\\": {\\n          \\\"sts:ExternalId\\\": \\\"acme-7f3k\\\"\\n        }\\n      }\\n    }\\n  ]\\n}\",\"final\":true}},{\"s\":133,\"t\":297064,\"p\":\"t8_S13_regular\",\"e\":\"page_leave\",\"d\":{\"ms\":29449}},{\"s\":134,\"t\":297064,\"p\":\"t8_S13_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S13.T1\",\"keys\":322,\"del\":3,\"focusMs\":15216,\"len\":320,\"init\":130,\"bulk\":0}},{\"s\":135,\"t\":297064,\"p\":\"t8_S13_regular\",\"e\":\"field_summary\",\"d\":{\"id\":\"S13.T2\",\"keys\":91,\"del\":0,\"focusMs\":6535,\"len\":91,\"init\":0,\"bulk\":0}},{\"s\":136,\"t\":297064,\"p\":\"mm1\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:56:31.237Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 137,
+   "seq_last": 143,
+   "n": 7,
+   "events_json": "[{\"s\":137,\"t\":309644,\"p\":\"mm1\",\"e\":\"page_leave\",\"d\":{\"ms\":12580}},{\"s\":138,\"t\":309644,\"p\":\"mm1\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM14\",\"keys\":93,\"del\":0,\"focusMs\":2649,\"len\":93,\"init\":0,\"bulk\":0}},{\"s\":139,\"t\":309645,\"p\":\"mm1\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM3\",\"keys\":88,\"del\":0,\"focusMs\":2550,\"len\":88,\"init\":0,\"bulk\":0}},{\"s\":140,\"t\":309645,\"p\":\"mm1\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM18\",\"keys\":95,\"del\":0,\"focusMs\":2718,\"len\":95,\"init\":0,\"bulk\":0}},{\"s\":141,\"t\":309645,\"p\":\"mm1\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM1\",\"keys\":68,\"del\":0,\"focusMs\":2084,\"len\":68,\"init\":0,\"bulk\":0}},{\"s\":142,\"t\":309645,\"p\":\"mm1\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM4\",\"keys\":86,\"del\":0,\"focusMs\":2515,\"len\":86,\"init\":0,\"bulk\":0}},{\"s\":143,\"t\":309645,\"p\":\"mm2\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:56:41.702Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 144,
+   "seq_last": 150,
+   "n": 7,
+   "events_json": "[{\"s\":144,\"t\":320109,\"p\":\"mm2\",\"e\":\"page_leave\",\"d\":{\"ms\":10464}},{\"s\":145,\"t\":320109,\"p\":\"mm2\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM2\",\"keys\":75,\"del\":0,\"focusMs\":2215,\"len\":75,\"init\":0,\"bulk\":0}},{\"s\":146,\"t\":320109,\"p\":\"mm2\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM10\",\"keys\":61,\"del\":0,\"focusMs\":1917,\"len\":61,\"init\":0,\"bulk\":0}},{\"s\":147,\"t\":320109,\"p\":\"mm2\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM13\",\"keys\":79,\"del\":0,\"focusMs\":2334,\"len\":79,\"init\":0,\"bulk\":0}},{\"s\":148,\"t\":320109,\"p\":\"mm2\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM8\",\"keys\":67,\"del\":0,\"focusMs\":2048,\"len\":67,\"init\":0,\"bulk\":0}},{\"s\":149,\"t\":320109,\"p\":\"mm2\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM17\",\"keys\":60,\"del\":0,\"focusMs\":1882,\"len\":60,\"init\":0,\"bulk\":0}},{\"s\":150,\"t\":320109,\"p\":\"mm3\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:56:51.538Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 151,
+   "seq_last": 156,
+   "n": 6,
+   "events_json": "[{\"s\":151,\"t\":329945,\"p\":\"mm3\",\"e\":\"page_leave\",\"d\":{\"ms\":9836}},{\"s\":152,\"t\":329945,\"p\":\"mm3\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM16\",\"keys\":86,\"del\":0,\"focusMs\":2515,\"len\":86,\"init\":0,\"bulk\":0}},{\"s\":153,\"t\":329945,\"p\":\"mm3\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM9\",\"keys\":105,\"del\":0,\"focusMs\":2952,\"len\":105,\"init\":0,\"bulk\":0}},{\"s\":154,\"t\":329945,\"p\":\"mm3\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM15\",\"keys\":72,\"del\":0,\"focusMs\":2214,\"len\":72,\"init\":0,\"bulk\":0}},{\"s\":155,\"t\":329945,\"p\":\"mm3\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM12\",\"keys\":68,\"del\":0,\"focusMs\":2082,\"len\":68,\"init\":0,\"bulk\":0}},{\"s\":156,\"t\":329945,\"p\":\"mm4\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:57:00.519Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 157,
+   "seq_last": 162,
+   "n": 6,
+   "events_json": "[{\"s\":157,\"t\":338927,\"p\":\"mm4\",\"e\":\"page_leave\",\"d\":{\"ms\":8982}},{\"s\":158,\"t\":338927,\"p\":\"mm4\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM11\",\"keys\":67,\"del\":0,\"focusMs\":2068,\"len\":67,\"init\":0,\"bulk\":0}},{\"s\":159,\"t\":338927,\"p\":\"mm4\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM7\",\"keys\":82,\"del\":0,\"focusMs\":2399,\"len\":82,\"init\":0,\"bulk\":0}},{\"s\":160,\"t\":338927,\"p\":\"mm4\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM5\",\"keys\":82,\"del\":0,\"focusMs\":2383,\"len\":82,\"init\":0,\"bulk\":0}},{\"s\":161,\"t\":338927,\"p\":\"mm4\",\"e\":\"field_summary\",\"d\":{\"id\":\"MM6\",\"keys\":67,\"del\":0,\"focusMs\":2065,\"len\":67,\"init\":0,\"bulk\":0}},{\"s\":162,\"t\":338927,\"p\":\"post1\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:57:01.034Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 163,
+   "seq_last": 166,
+   "n": 4,
+   "events_json": "[{\"s\":163,\"t\":338995,\"p\":\"post1\",\"e\":\"choice\",\"d\":{\"item\":\"ML1\",\"v\":\"No\"}},{\"s\":164,\"t\":339427,\"p\":\"post1\",\"e\":\"hover\",\"d\":{\"k\":\"ML1:No\",\"ms\":433}},{\"s\":165,\"t\":339442,\"p\":\"post1\",\"e\":\"page_leave\",\"d\":{\"ms\":515}},{\"s\":166,\"t\":339442,\"p\":\"post2\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:57:04.604Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 167,
+   "seq_last": 181,
+   "n": 15,
+   "events_json": "[{\"s\":167,\"t\":339512,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"AW1\",\"v\":\"Yes, several\"}},{\"s\":168,\"t\":339512,\"p\":\"post2\",\"e\":\"show_if\",\"d\":{\"item\":\"AW2\",\"shown\":true}},{\"s\":169,\"t\":339961,\"p\":\"post2\",\"e\":\"hover\",\"d\":{\"k\":\"AW1:Yes, several\",\"ms\":450}},{\"s\":170,\"t\":339962,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"PR1\",\"v\":\"Rarely\"}},{\"s\":171,\"t\":340395,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"PR2\",\"v\":\"Rarely\"}},{\"s\":172,\"t\":340827,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"PR3\",\"v\":\"Shared base plus additions\"}},{\"s\":173,\"t\":341260,\"p\":\"post2\",\"e\":\"hover\",\"d\":{\"k\":\"PR3:Shared base plus additions\",\"ms\":434}},{\"s\":174,\"t\":341261,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"PR4\",\"v\":\"Rarely\"}},{\"s\":175,\"t\":341693,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"PR5\",\"v\":\"Rarely\"}},{\"s\":176,\"t\":342127,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"SO1\",\"v\":\"AWS documentation\"}},{\"s\":177,\"t\":342560,\"p\":\"post2\",\"e\":\"hover\",\"d\":{\"k\":\"SO1:AWS documentation\",\"ms\":433}},{\"s\":178,\"t\":342561,\"p\":\"post2\",\"e\":\"choice\",\"d\":{\"item\":\"AW2\",\"v\":\"Somewhat\"}},{\"s\":179,\"t\":342993,\"p\":\"post2\",\"e\":\"hover\",\"d\":{\"k\":\"AW2:Somewhat\",\"ms\":433}},{\"s\":180,\"t\":343010,\"p\":\"post2\",\"e\":\"page_leave\",\"d\":{\"ms\":3568}},{\"s\":181,\"t\":343010,\"p\":\"post3\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:57:05.986Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 182,
+   "seq_last": 187,
+   "n": 6,
+   "events_json": "[{\"s\":182,\"t\":343079,\"p\":\"post3\",\"e\":\"choice\",\"d\":{\"item\":\"AI1\",\"v\":\"Daily\"}},{\"s\":183,\"t\":343510,\"p\":\"post3\",\"e\":\"hover\",\"d\":{\"k\":\"AI1:Daily\",\"ms\":431}},{\"s\":184,\"t\":343511,\"p\":\"post3\",\"e\":\"choice\",\"d\":{\"item\":\"AI2\",\"v\":\"Rarely\"}},{\"s\":185,\"t\":343944,\"p\":\"post3\",\"e\":\"choice\",\"d\":{\"item\":\"AI3\",\"v\":\"2\"}},{\"s\":186,\"t\":344392,\"p\":\"post3\",\"e\":\"page_leave\",\"d\":{\"ms\":1382}},{\"s\":187,\"t\":344392,\"p\":\"post4\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  },
+  {
+   "ts": "2026-12-01T22:57:06.593Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 188,
+   "seq_last": 190,
+   "n": 3,
+   "events_json": "[{\"s\":188,\"t\":344463,\"p\":\"post4\",\"e\":\"choice\",\"d\":{\"item\":\"E1\",\"v\":\"No\"}},{\"s\":189,\"t\":344910,\"p\":\"post4\",\"e\":\"hover\",\"d\":{\"k\":\"E1:No\",\"ms\":448}},{\"s\":190,\"t\":344914,\"p\":\"post4\",\"e\":\"choice\",\"d\":{\"item\":\"E3\",\"v\":\"Yes\"}}]"
+  },
+  {
+   "ts": "2026-12-01T22:57:06.953Z",
+   "pid": "PVJEP4DF",
+   "seq_first": 191,
+   "seq_last": 193,
+   "n": 3,
+   "events_json": "[{\"s\":191,\"t\":345344,\"p\":\"post4\",\"e\":\"hover\",\"d\":{\"k\":\"E3:Yes\",\"ms\":434}},{\"s\":192,\"t\":345360,\"p\":\"post4\",\"e\":\"page_leave\",\"d\":{\"ms\":968}},{\"s\":193,\"t\":345360,\"p\":\"submit\",\"e\":\"page_enter\",\"d\":{\"w\":1366,\"h\":900}}]"
+  }
+ ],
+ "Audit": [
+  {
+   "ts": "2026-12-01T22:51:21.492Z",
+   "pid": "PVJEP4DF",
+   "action": "invited",
+   "detail": ""
+  },
+  {
+   "ts": "2026-12-01T22:51:21.599Z",
+   "pid": "PVJEP4DF",
+   "action": "started",
+   "detail": ""
+  },
+  {
+   "ts": "2026-12-01T22:57:06.956Z",
+   "pid": "PVJEP4DF",
+   "action": "submitted",
+   "detail": "copy_paste_attempt,fast_scenarios"
+  }
+ ],
+ "Contacts": [
+  {
+   "pid": "PVJEP4DF",
+   "email": "alex@example.com",
+   "email_key": "bbae6c3836f69fe620695b12d64cd709faf5e0937da3de5a34bdb1bc67c62d7e",
+   "domain": "example.com",
+   "domain_class": "industry",
+   "local_compact": "alex",
+   "status": "submitted",
+   "flags": "",
+   "token_hash": "",
+   "token_expires": 1796424681,
+   "sent_count": 1,
+   "created": "2026-12-01T22:51:21.491Z",
+   "verified": "2026-12-01T22:51:21.599Z",
+   "submitted": "2026-12-01T22:57:06.956Z",
+   "paid": "",
+   "purged": ""
+  }
+ ],
+ "mail": []
+}

@@ -59,3 +59,6 @@ button:disabled { opacity: .55; cursor: wait; }
 .policy-status { font-size: .9rem; margin: 6px 0 0; }
 .policy-status.ok { color: #2e6b3a; }
 .policy-status.bad { color: var(--err); }
+.demo-banner { background: #2f5d8a; color: #fff; text-align: center; font-size: .9rem; padding: 6px 12px; }
+.demo-banner a { color: #fff; font-weight: 600; }
+a.button { display: inline-block; padding: 10px 22px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); text-decoration: none; }

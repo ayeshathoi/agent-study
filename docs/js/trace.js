@@ -6,12 +6,21 @@
 // browser extensions. Key identities and the text of other windows are never recorded.
 (function () {
   const CFG = window.STUDY_CONFIG;
+  // Demo mode: no real backend configured yet (or ?demo=1). The backend code then runs inside this browser
+  // (demo/gas-mock.js) and nothing is sent anywhere.
+  let demo = /REPLACE_WITH/.test(CFG.backendUrl) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  try {
+    if (/[?&]demo=1/.test(location.search)) sessionStorage.setItem("study_demo", "1");
+    if (sessionStorage.getItem("study_demo") === "1") demo = true;
+  } catch (e) { /* storage unavailable */ }
   const api = {
+    demo,
     url() {
       if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return "/exec";   // local test server
       return CFG.backendUrl;
     },
     async call(action, payload) {
+      if (api.demo) return window.DEMO_BACKEND.call(action, payload);
       const res = await fetch(api.url(), {
         method: "POST", redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },   // simple request: no CORS preflight
@@ -20,6 +29,7 @@
       return res.json();
     },
     beacon(action, payload) {
+      if (api.demo) return window.DEMO_BACKEND.call(action, payload);
       const body = JSON.stringify(Object.assign({ action }, payload));
       if (navigator.sendBeacon) return navigator.sendBeacon(api.url(), new Blob([body], { type: "text/plain;charset=utf-8" }));
       fetch(api.url(), { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" } });
@@ -184,7 +194,7 @@
   const observer = new MutationObserver((muts) => {
     for (const m of muts) for (const n of m.addedNodes) {
       if (n.nodeType !== 1) continue;
-      if (n.closest && (n.closest("#app") || n.closest("#notice"))) continue;
+      if (n.closest && (n.closest("#app") || n.closest("#notice") || n.closest(".demo-banner"))) continue;
       if (/^(STYLE|LINK|META)$/.test(n.tagName)) continue;   // stylesheets: added by many benign extensions and test tools
       const sig = (n.tagName + "#" + (n.id || "") + "." + String(n.className || "")).slice(0, 80);
       if (seenForeign.has(sig)) continue;
@@ -221,6 +231,12 @@
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
   setInterval(() => T.flush(), CFG.traceFlushMs);
+  if (api.demo) document.addEventListener("DOMContentLoaded", () => {
+    const b = document.createElement("div");
+    b.className = "demo-banner";
+    b.innerHTML = 'Demo mode: answers and traces are kept in this browser only. <a href="demo/data.html">View recorded data</a>';
+    document.body.prepend(b);
+  });
 
   T.notice = notice;
   T.api = api;

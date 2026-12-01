@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recorded study data (demo)</title>
+<style>
+  :root { --ink:#1d232b; --muted:#5b6573; --line:#d9dee5; --bg:#f6f7f9; --card:#fff; --accent:#2f5d8a; --warn:#9a5b00; --bad:#a8322a; --ok:#2e6b3a; --code:#eef1f5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 20px; }
+  header .in, main { max-width:980px; margin:0 auto; }
+  main { padding:18px 16px 60px; }
+  h1 { font-size:1.3rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:0 0 10px; } h3 { font-size:1rem; margin:14px 0 6px; }
+  .muted { color:var(--muted); } .small { font-size:.85rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:16px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .stat { border:1px solid var(--line); border-radius:6px; padding:10px 12px; background:#fbfcfd; }
+  .stat b { display:block; font-size:1.25rem; font-variant-numeric: tabular-nums; }
+  .chip { display:inline-block; padding:2px 9px; border-radius:12px; font-size:.8rem; margin:2px 4px 2px 0; background:#fdeeee; color:var(--bad); border:1px solid #f0caca; }
+  .chip.ok { background:#eaf5ec; color:var(--ok); border-color:#c7e3cc; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  td.num { font-variant-numeric: tabular-nums; white-space:nowrap; }
+  code, pre { font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--code); border-radius:4px; }
+  code { padding:1px 4px; } pre { padding:10px; overflow:auto; margin:6px 0; white-space:pre-wrap; word-break:break-word; }
+  .ev-integrity td:nth-child(3) { color:var(--bad); font-weight:600; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:700px) { .pair { grid-template-columns:1fr; } }
+  .tag { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .tag.agent { color:#6a3fa0; } .tag.regular { color:#2f5d8a; }
+  select, button, a.btn { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid #b9c2cd; background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  details summary { cursor:pointer; font-weight:600; }
+  .bar { height:10px; background:var(--accent); border-radius:2px; display:inline-block; vertical-align:middle; }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>What the study records: one participant session</h1>
+  <div class="muted small" id="source"></div>
+  <div class="toolbar">
+    <label class="small">Session <select id="pick"></select></label>
+    <label class="small">Events <select id="filter">
+      <option value="all">All</option><option value="integrity">Integrity (away, copy/paste, inserted text)</option>
+      <option value="choice">Choices</option><option value="typing">Typing summaries</option><option value="policy">Policy drafts</option><option value="pages">Page changes</option>
+    </select></label>
+    <button id="download">Download JSON</button>
+    <a class="btn" href="data.html?sample=1">Recorded example</a>
+    <button id="clear" hidden>Clear demo data</button>
+  </div>
+</div></header>
+<main id="out"><p class="muted">Loading…</p></main>
+<script src="Code.gs.js"></script>
+<script src="gas-mock.js"></script>
+<script>
+(function () {
+  const out = document.getElementById("out");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mmss = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  const parse = (s) => { try { return typeof s === "string" ? JSON.parse(s || "{}") : s || {}; } catch (e) { return {}; } };
+  const INTEGRITY = ["away_start", "away_end", "away_warning_shown", "paste_blocked", "copy_blocked", "cut_blocked", "drop_blocked",
+    "drag_blocked", "contextmenu_blocked", "bulk_insert", "foreign_node", "canary_in_answer", "fast_page", "idle_start", "policy_invalid_warning"];
+  const LABEL = {
+    page_enter: "Opened page", page_leave: "Left page", choice: "Selected", field_summary: "Text box summary", hover: "Hovered (≥0.3 s)",
+    away_start: "Left the page", away_end: "Came back", away_warning_shown: "Reminder shown", paste_blocked: "Paste blocked",
+    copy_blocked: "Copy blocked", cut_blocked: "Cut blocked", contextmenu_blocked: "Right-click blocked", drag_blocked: "Drag blocked",
+    bulk_insert: "Text inserted without typing", foreign_node: "Page changed by an extension", canary_in_answer: "Hidden marker found in answer",
+    fast_page: "Page finished very fast", policy_snapshot: "Policy draft saved", policy_invalid_warning: "Invalid-JSON warning",
+    definition_attempt: "Definition answered", validation_error: "Missing answer", idle_start: "Idle 60 s", idle_end: "Active again",
+    resize: "Window resized", pagehide: "Tab closed or reloaded", show_if: "Follow-up question shown", resumed: "Resumed",
+  };
+  let data = null, source = "";
+
+  async function load() {
+    const q = new URLSearchParams(location.search);
+    const live = window.DEMO_BACKEND ? window.DEMO_BACKEND.data() : null;
+    if (!q.has("sample") && live && live.Sessions.length) {
+      data = live; source = "Data recorded by the demo in this browser (nothing was sent anywhere).";
+      document.getElementById("clear").hidden = false;
+    } else {
+      data = await (await fetch("sample-session.json")).json();
+      source = "Recorded example: a simulated participant run through the real site and backend code, exported in the same format as the study's Google Sheets.";
+    }
+    document.getElementById("source").textContent = source;
+    const pick = document.getElementById("pick");
+    pick.innerHTML = data.Sessions.map((s) => `<option>${esc(s.pid)}</option>`).join("");
+    pick.value = data.Sessions[data.Sessions.length - 1].pid;
+    render();
+  }
+
+  function render() {
+    const pid = document.getElementById("pick").value;
+    const filter = document.getElementById("filter").value;
+    const sess = data.Sessions.find((s) => s.pid === pid);
+    const pages = data.Answers.filter((a) => a.pid === pid).map((a) => ({ page: a.page, a: parse(a.answers_json), m: parse(a.meta_json), ts: a.ts }));
+    const seen = {};
+    const events = data.Traces.filter((t) => t.pid === pid).flatMap((t) => parse(t.events_json))
+      .filter((e) => (seen[e.s] ? false : (seen[e.s] = true))).sort((x, y) => x.s - y.s);
+    const plan = parse(sess.plan_json);
+    const contact = (data.Contacts || []).find((c) => c.pid === pid);
+    const pre = (data.Prescreen || []).find((p) => p.pid === pid);
+    const summary = parse(sess.summary_json);
+
+    // indicators, recomputed from the raw trace as analysis/ai_flags.py does
+    const count = (k) => events.filter((e) => e.e === k).length;
+    const aways = events.filter((e) => e.e === "away_end").map((e) => e.d.ms);
+    const fields = events.filter((e) => e.e === "field_summary" && e.d.len);
+    const typed = fields.reduce((n, f) => n + f.d.keys, 0), finalChars = fields.reduce((n, f) => n + Math.max(0, f.d.len - (f.d.init || 0)), 0);
+    const total = events.length ? events[events.length - 1].t : 0;
+    const flags = String(sess.flags || "").split(",").filter(Boolean);
+
+    let h = `<section class="card"><h2>Session ${esc(pid)}</h2>
+      <div class="stats">
+        <div class="stat"><span class="small muted">Status</span><b>${esc(sess.status)}</b></div>
+        <div class="stat"><span class="small muted">Time in survey</span><b>${mmss(total)}</b></div>
+        <div class="stat"><span class="small muted">Pages saved</span><b>${pages.length}</b></div>
+        <div class="stat"><span class="small muted">Trace events</span><b>${events.length}</b></div>
+        <div class="stat"><span class="small muted">Scenarios</span><b>${esc((plan.tasks || []).filter((t) => t.encounter === 1).map((t) => t.sid).join(", "))}</b></div>
+      </div>
+      <h3>Flags for review</h3>${flags.length ? flags.map((f) => `<span class="chip">${esc(f.replace(/_/g, " "))}</span>`).join("") : '<span class="chip ok">none</span>'}
+      <p class="small muted">Flags are evidence for two researchers to review, not proof of AI use.</p></section>`;
+
+    h += `<section class="card"><h2>AI-use and quality indicators</h2><table><tbody>
+      <tr><th>Left the page</th><td class="num">${aways.length} ${aways.length === 1 ? "time" : "times"}, ${Math.round(aways.reduce((a, b) => a + b, 0) / 1000)} s in total (longest ${Math.round(Math.max(0, ...aways) / 1000)} s)</td></tr>
+      <tr><th>Paste attempts (blocked)</th><td class="num">${count("paste_blocked")}</td></tr>
+      <tr><th>Copy or cut attempts (blocked)</th><td class="num">${count("copy_blocked") + count("cut_blocked")}</td></tr>
+      <tr><th>Text inserted without typing</th><td class="num">${count("bulk_insert")}</td></tr>
+      <tr><th>Key presses vs. characters written</th><td class="num">${typed} key presses for ${finalChars} new characters (${finalChars ? (typed / finalChars).toFixed(2) : "–"} per character)</td></tr>
+      <tr><th>Hidden marker in an answer</th><td class="num">${count("canary_in_answer") ? "yes" : "no"}</td></tr>
+      <tr><th>Page changed by an extension</th><td class="num">${count("foreign_node")}</td></tr>
+      <tr><th>Tasks under the minimum time</th><td class="num">${summary.fastScenarios ?? count("fast_page")}</td></tr>
+      <tr><th>Attention check</th><td class="num">${summary.attentionFailed ? "failed" : "passed"}</td></tr>
+      <tr><th>Self-reported help (E1)</th><td class="num">${esc((pages.find((p) => p.a.E1) || { a: {} }).a.E1 || "–")}</td></tr>
+    </tbody></table></section>`;
+
+    // tasks: agent vs regular side by side
+    const tasks = pages.filter((p) => /^t\d+_/.test(p.page));
+    const bySid = {};
+    tasks.forEach((t) => ((bySid[t.m.sid] = bySid[t.m.sid] || {})[t.m.version] = t));
+    const drafts = (sid) => events.filter((e) => e.e === "policy_snapshot" && e.d.id === `${sid}.T1`);
+    h += `<section class="card"><h2>Policies written (agent vs. regular version of each scenario)</h2>`;
+    Object.entries(bySid).forEach(([sid, v]) => {
+      h += `<h3>${esc(sid)}</h3><div class="pair">` + ["regular", "agent"].map((ver) => {
+        const t = v[ver]; if (!t) return "<div></div>";
+        const d = drafts(sid).filter((e) => e.p === t.page);
+        return `<div><div class="tag ${ver}">${ver} version · task ${t.m.taskIndex} of 8 · ${t.m.seconds} s · ${t.a.T1_valid ? "valid JSON" : "invalid JSON"}</div>
+          <pre>${esc(t.a.T1)}</pre>
+          <div class="small"><b>Explanation:</b> ${esc(t.a.T2)}</div>
+          <div class="small"><b>Teammate review:</b> ${esc(t.a.T3)}; lines to change: ${esc((t.a.T4 || []).join(", "))} <span class="muted">(order shown: ${esc((t.m.lineOrder || []).join(", "))})</span></div>
+          <details class="small"><summary>${d.length} drafts saved while writing</summary>${d.map((e) => `<div class="muted">${mmss(e.t)}${e.d.final ? " (final)" : ""}</div><pre>${esc(e.d.text)}</pre>`).join("")}</details></div>`;
+      }).join("") + `</div>`;
+    });
+    h += `</section>`;
+
+    // time per page
+    const leaves = events.filter((e) => e.e === "page_leave");
+    const maxMs = Math.max(1, ...leaves.map((e) => e.d.ms));
+    h += `<section class="card"><h2>Time per page</h2><table><thead><tr><th>Page</th><th>Time</th><th></th></tr></thead><tbody>` +
+      leaves.map((e) => `<tr><td>${esc(e.p)}</td><td class="num">${mmss(e.d.ms)}</td><td style="width:45%"><span class="bar" style="width:${Math.max(2, (e.d.ms / maxMs) * 100)}%"></span></td></tr>`).join("") +
+      `</tbody></table></section>`;
+
+    // timeline
+    const keep = (e) => filter === "all" ? true :
+      filter === "integrity" ? INTEGRITY.includes(e.e) :
+      filter === "choice" ? ["choice", "hover", "show_if", "definition_attempt"].includes(e.e) :
+      filter === "typing" ? e.e === "field_summary" :
+      filter === "policy" ? ["policy_snapshot", "policy_invalid_warning"].includes(e.e) :
+      ["page_enter", "page_leave", "resumed", "pagehide"].includes(e.e);
+    const detail = (e) => {
+      const d = e.d || {};
+      switch (e.e) {
+        case "choice": return `${esc(d.item)} = <code>${esc(Array.isArray(d.v) ? d.v.join(", ") : d.v)}</code>`;
+        case "field_summary": return `${esc(d.id)}: ${d.keys} key presses, ${d.del} deletions, ${d.len} characters${d.init ? ` (${d.init} pre-filled)` : ""}, focused ${mmss(d.focusMs)}${d.bulk ? `, <b>${d.bulk} insertion(s) without typing</b>` : ""}`;
+        case "away_end": return `away ${Math.round(d.ms / 1000)} s (${esc(d.kind)})`;
+        case "paste_blocked": return `in ${esc(d.item || "page")}; ${d.len ?? "?"} characters on the clipboard (content not stored)`;
+        case "bulk_insert": return `${esc(d.id)}: ${d.len} characters at once (${esc(d.type)})`;
+        case "policy_snapshot": return `<details><summary>${esc(d.id)}${d.final ? " (final)" : ""}</summary><pre>${esc(d.text)}</pre></details>`;
+        case "hover": return `${esc(d.k)} for ${(d.ms / 1000).toFixed(1)} s`;
+        case "page_leave": return `after ${mmss(d.ms)}`;
+        default: return d && Object.keys(d).length ? `<code>${esc(JSON.stringify(d)).slice(0, 160)}</code>` : "";
+      }
+    };
+    const shown = events.filter(keep);
+    h += `<section class="card"><h2>Trace timeline</h2><p class="small muted">${shown.length} of ${events.length} events. Time is from the moment the survey opened. Key identities and clipboard contents are never recorded.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Page</th><th>Event</th><th>Details</th></tr></thead><tbody>` +
+      shown.map((e) => `<tr class="${INTEGRITY.includes(e.e) ? "ev-integrity" : ""}"><td class="num">${mmss(e.t)}</td><td>${esc(e.p)}</td><td>${esc(LABEL[e.e] || e.e)}</td><td>${detail(e)}</td></tr>`).join("") +
+      `</tbody></table></div></section>`;
+
+    // other answers
+    h += `<section class="card"><h2>All other answers</h2>` + pages.filter((p) => !/^t\d+_/.test(p.page)).map((p) =>
+      `<details><summary>${esc(p.page)} <span class="muted small">(${p.m.seconds ?? "?"} s)</span></summary><table><tbody>${Object.entries(p.a).map(([k, v]) =>
+        `<tr><th style="width:90px">${esc(k)}</th><td>${esc(Array.isArray(v) ? v.join("; ") : v)}</td></tr>`).join("")}</tbody></table></details>`).join("") + `</section>`;
+
+    // where it is stored
+    h += `<section class="card"><h2>Where each piece is stored</h2>
+      <p class="small">Answers and traces are stored only under the random code <b>${esc(pid)}</b> in the DATA spreadsheet. The e-mail address is kept in a separate CONTACTS spreadsheet and deleted after payment.</p>
+      <table><tbody>
+        <tr><th>CONTACTS (restricted)</th><td>${contact ? `${esc(contact.email)} · domain class ${esc(contact.domain_class)} · status ${esc(contact.status)} · link stored only as a hash` : "–"}</td></tr>
+        <tr><th>DATA · Prescreen</th><td>${pre ? `eligible ${esc(pre.eligible)} · ${esc(pre.seconds_total)} s · flags ${esc(pre.flags || "none")} · no e-mail stored` : "–"}</td></tr>
+        <tr><th>DATA · Sessions</th><td>plan, status, client summary, flags</td></tr>
+        <tr><th>DATA · Answers</th><td>${pages.length} rows, one per page</td></tr>
+        <tr><th>DATA · Traces</th><td>${data.Traces.filter((t) => t.pid === pid).length} rows of event batches</td></tr>
+      </tbody></table></section>`;
+    out.innerHTML = h;
+  }
+
+  document.getElementById("pick").onchange = render;
+  document.getElementById("filter").onchange = render;
+  document.getElementById("download").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "study-data-demo.json"; a.click();
+  };
+  document.getElementById("clear").onclick = () => {
+    if (window.DEMO_BACKEND) { window.DEMO_BACKEND.reset(); location.href = "data.html?sample=1"; }
+  };
+  load();
+})();
+</script>
+</body>
+</html>

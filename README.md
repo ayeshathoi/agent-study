@@ -35,40 +35,42 @@ The sample target is 60–100, and registration closes at `TARGET_N` (default 10
 
 ## Deploying
 
-### 1. Backend (Google Apps Script)
+**Already done:**
+- **Site:** published from this repository on GitHub Pages (Settings › Pages: branch `main`, folder `/docs`).
+- **Spreadsheets:** created in the UMass Google Drive folder **"Agent Study — Folder"**, and their IDs are set in `backend/Code.gs`.
+  - `Agent Study — DATA`: tabs Prescreen, Sessions, Answers, Traces and Audit.
+  - `Agent Study — CONTACTS (restricted)`: e-mail addresses only. Share it only with whoever handles payment.
 
-1. Create a Google Sheet with your UMass Google account, for example "Agentic IAM Study — DATA". Use only storage approved in the IRB data-management plan.
-2. Open Extensions › Apps Script and replace `Code.gs` with `backend/Code.gs`. Save.
-3. Open Project Settings › Script Properties and add:
+**Remaining step (about 2 minutes, account owner only).** Google requires the owner of the spreadsheets to approve the script that writes to them:
 
-   | Property | Value |
-   |---|---|
-   | `SITE_URL` | `https://<user>.github.io/<repo>/` |
-   | `CONTACT_EMAIL` | the study address |
-   | `TARGET_N` | registration cap (default 100; study target 60–100) |
-   | optional | `SCENARIO_WEIGHTS` (JSON), `SCENARIOS_PER_PARTICIPANT` (4), `TOKEN_TTL_HOURS` (72), `ORG_CAP_SHARE` (0.10), `INDUSTRY_MIN_SHARE` (0.70), `AGENT_EXP_MIN_SHARE` (0.35), `POLICY3Y_MIN_SHARE` (0.40), `MIN_KNOWLEDGE_SECONDS` (8) |
+1. Open **Agent Study — DATA** and choose Extensions › Apps Script.
+2. Delete the sample code. Paste in the contents of `backend/Code.gs`; a copy, "Code.gs (paste into Apps Script)", is in the same Drive folder. Save.
+3. Choose Deploy › New deployment › type **Web app**, with Execute as **Me** and Who has access **Anyone**. Click Deploy, then Authorize access, and choose your UMass account.
+4. Copy the Web app URL, which ends in `/exec`, and put it in `docs/js/config.js` as `backendUrl`. Until then the site runs in demo mode.
 
-4. Run `setup` once from the editor and accept the permissions. It does three things:
-   - creates the secret key;
-   - creates the sheets;
-   - creates a **separate CONTACTS spreadsheet** that holds the e-mail addresses. Share that file only with the people who handle payment.
-5. Deploy › New deployment › Web app, with **Execute as: Me** and **Who has access: Anyone**. Copy the URL ending in `/exec`.
-6. Reload the DATA sheet. A **Study** menu appears with these actions:
-   - approve a flagged registration;
-   - mark a participant paid;
-   - delete the addresses of paid participants. A keyed hash is kept, so the same address cannot register again.
+After any later change to `Code.gs`, choose Deploy › Manage deployments › Edit › Version: New version. The URL stays the same.
 
-After any change to `Code.gs`, use Deploy › Manage deployments › Edit › New version, so the URL stays the same.
+**Researcher actions.** Run these from the Apps Script editor by choosing the function and clicking Run:
+- `approveReview("P…")`: approves a flagged registration.
+- `markPaid("P…")`: records a payment.
+- `purgePaid()`: deletes the addresses of paid participants.
 
-### 2. Site (GitHub Pages, free)
-On a free GitHub account, Pages works only from a **public** repository, so the code, survey text and hidden marker will be visible to anyone. That is acceptable because no data or answer keys are kept there. GitHub Education (Pro) also allows Pages from a private repository, but the site itself is still public.
+Optional settings go under Project Settings › Script Properties:
+- `TARGET_N`: the registration cap, default 100 for a study target of 60–100;
+- `SCENARIO_WEIGHTS`: the scenario weights, as JSON;
+- `SCENARIOS_PER_PARTICIPANT`, default 4;
+- `TOKEN_TTL_HOURS`, default 72;
+- the quota shares;
+- `MIN_KNOWLEDGE_SECONDS`, default 8.
 
-1. Put `docs/` in the repository and set `backendUrl` in `docs/js/config.js` to the `/exec` URL.
-2. Also replace the `payment`, `irbSummary`, `modelId`, `contactEmail` and `allowedCountries` placeholders.
-3. Under Settings › Pages, set Source to "Deploy from a branch", choose `main`, and set the folder to `/docs`.
-4. The prescreener is at `https://<user>.github.io/<repo>/`. Use that link in flyers and posts.
+## Demo mode
 
-Everything in `docs/` is public. Answer keys, the incident table and the rationale doc must stay out of the repository.
+While `backendUrl` still contains `REPLACE_WITH`, or when a page is opened with `?demo=1`, the site runs the same `Code.gs` inside the visitor's browser (`docs/demo/`). Data is stored only in that browser's localStorage, and the verification "e-mail" is shown on screen as a button.
+
+- `demo/data.html` shows everything the demo session recorded: answers, policy drafts, the trace timeline, indicators and flags.
+- `demo/data.html?sample=1` shows a recorded example session (`docs/demo/sample-session.json`, made by `tests/record_sample.py`).
+
+After any change to `backend/Code.gs`, run `python3 tools/build_demo.py`.
 
 ### 3. Test locally before the pilot
 

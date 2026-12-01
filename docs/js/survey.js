@@ -285,7 +285,8 @@
     app.classList.remove("nocopy");
     app.innerHTML = `<div class="card"><h1>Thank you</h1>
       <p>Your participant code is <span class="code-box">${R.esc(res.code)}</span>. Please keep it in case you contact us.</p>
-      <h2>About this study</h2>${C.DEBRIEF}</div>`;
+      <h2>About this study</h2>${C.DEBRIEF}
+      ${T.api.demo ? `<p class="rules">Demo mode: <a href="demo/data.html">see every answer and trace event recorded in this session</a>.</p>` : ""}</div>`;
   }
 
   boot();

@@ -73,8 +73,10 @@
     progress(PAGES.length + 1);
     const retry = res.status === "error" || ["invalid_format", "free_consumer_domain", "disposable_or_relay_domain",
       "non_personal_address", "domain_has_no_mail_server"].includes(res.reason);
+    const demoLink = res.demoLink ? `<p class="rules">Demo mode: no e-mail is sent. The message would contain this personal link.</p>
+      <div class="actions"><a class="button" href="${R.esc(res.demoLink)}">Open the survey</a></div>` : "";
     app.innerHTML = `<div class="card"><h1>${res.status === "sent" ? "Check your e-mail" : "Thank you"}</h1>
-      <p>${R.esc(res.message || "")}</p>${retry ? `<div class="actions"><button id="back">Change e-mail address</button></div>` : ""}</div>`;
+      <p>${R.esc(res.message || "")}</p>${demoLink}${retry ? `<div class="actions"><button id="back">Change e-mail address</button></div>` : ""}</div>`;
     if (retry) document.getElementById("back").onclick = () => show(PAGES.length - 1);
   }
 

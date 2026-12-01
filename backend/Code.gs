@@ -17,8 +17,11 @@
 // ------------------------------------------------------------------ settings (Script Properties override these)
 var DEFAULTS = {
   STUDY_NAME: 'Cloud Permissions Developer Study',
-  SITE_URL: 'https://YOUR-USER.github.io/YOUR-REPO/',   // folder that contains survey.html
-  CONTACT_EMAIL: 'study-team@example.edu',
+  SITE_URL: 'https://ayeshathoi.github.io/agent-study/',   // folder that contains survey.html
+  CONTACT_EMAIL: 'amostofa@umass.edu',
+  // Spreadsheets in the study's UMass Google Drive folder "Agent Study — Folder"
+  DATA_SPREADSHEET_ID: '1cGvrqZVkc6NEHgIEV22g7dPOJqsOAn-T-MePbig1OVc',
+  CONTACTS_SPREADSHEET_ID: '1noHG5sNCNxr73jH5HJjNTBhXaFymWEPP25fS18dmMx8',
   TARGET_N: '100',               // study target 60–100; registration closes at this number
   TOKEN_TTL_HOURS: '72',
   MAX_SENDS_PER_ADDRESS: '3',
@@ -66,7 +69,11 @@ var HEADERS = {
 
 // ------------------------------------------------------------------ helpers
 function prop(name) {
-  var v = PropertiesService.getScriptProperties().getProperty(name);
+  var props = PropertiesService.getScriptProperties();
+  if (name === 'SECRET' && !props.getProperty('SECRET')) {   // created on first use; never leaves Script Properties
+    props.setProperty('SECRET', (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  }
+  var v = props.getProperty(name);
   return v === null || v === undefined || v === '' ? DEFAULTS[name] : v;
 }
 function num(name) { return Number(prop(name)); }
@@ -547,8 +554,8 @@ function onOpen() {
 function setup() {
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SECRET')) props.setProperty('SECRET', randomToken() + randomToken());
-  if (!props.getProperty('DATA_SPREADSHEET_ID')) props.setProperty('DATA_SPREADSHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
-  if (!props.getProperty('CONTACTS_SPREADSHEET_ID')) {
+  if (!prop('DATA_SPREADSHEET_ID')) props.setProperty('DATA_SPREADSHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
+  if (!prop('CONTACTS_SPREADSHEET_ID')) {
     var cb = SpreadsheetApp.create(prop('STUDY_NAME') + ' — CONTACTS (restricted)');
     props.setProperty('CONTACTS_SPREADSHEET_ID', cb.getId());
   }
