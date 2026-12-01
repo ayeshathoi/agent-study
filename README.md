@@ -20,7 +20,7 @@ tests/                 local server with mocked Google services, backend tests, 
 1. `index.html`: prescreener (about 3 minutes). Eligibility is decided on the server, and the participant is not told which answer disqualified them.
 2. If eligible, a one-time link is e-mailed to the work or institutional address. Personal, disposable and role addresses are refused or held. Registrations with flags are held for review: the fictitious PS6 feature, PS7–PS8 answered too fast, copy/paste attempts, a role account, or a likely duplicate person.
 3. `survey.html?t=…`: the link opens the survey. The token is removed from the address bar at once. The link works until submission, so an interrupted participant can resume.
-4. The survey runs in this order: consent; background, with an attention check; the definition question; **8 tasks**; **18 open-ended mental model questions** on 4 pages; closing blocks; debrief.
+4. The survey runs in this order: the consent document (IRB Attachment A) with C1–C3; background, with an attention check; the definition question; **8 tasks**; **18 open-ended mental model questions** on 4 pages; closing blocks; debriefing statement (Attachment B) followed by the choice **"I agree to submit my answers" / "I do not agree"**.
 5. **Tasks.** The server picks 4 of the 10 scenarios in the bank (S1, S2, S3, S4, S5, S8, S9, S10, S13, S14).
    - Each participant's selection balances how often each scenario has been used against its weight. High-tier (ASI03/LLM06) scenarios have weight 2, medium-tier weight 1.
    - Every chosen scenario is answered in **both** the agent and the regular version. Which version comes first is counterbalanced, the task order is random, and the two versions are never adjacent.
@@ -29,7 +29,12 @@ tests/                 local server with mocked Google services, backend tests, 
      - T2, an explanation;
      - T3–T4, a review of the teammate's policy.
 6. **Mental model questions** appear in an order fixed per participant by the server, 5, 5, 4 and 4 per page. Each needs at least one sentence.
-7. Each page is saved as it is completed, and policy drafts are logged every 20 seconds while they change. On submission, the participant code is shown with the debrief.
+7. Each page is saved as it is completed, and policy drafts are logged every 20 seconds while they change. After the last question the participant code is shown with the debriefing statement, which can be saved or printed.
+8. **Submission choice.** "I agree" keeps the data. "I do not agree" deletes the participant's Answers and Traces rows and the session summary at once (action `decide`). Payment is due either way. If the page is closed before choosing, reopening the link shows the choice again.
+9. **Retention rules** (`maintenance`, run once a day by a time trigger and on the first request of each day):
+   - screening rows of people who were not registered (ineligible or rejected) are deleted after 30 days (`SCREENING_RETENTION_DAYS`);
+   - a participant who started but did not finish before the link expired: answers and traces are deleted and the debriefing statement is e-mailed;
+   - a participant who finished but did not choose within the link's validity: answers and traces are deleted.
 
 The sample target is 60–100, and registration closes at `TARGET_N` (default 100). Weights are set in the `SCENARIO_WEIGHTS` script property as JSON and can be changed after the pilot without editing the site.
 
@@ -56,6 +61,7 @@ After any later change to `Code.gs`, choose Deploy › Manage deployments › Ed
 - `approveReview("P…")`: approves a flagged registration.
 - `markPaid("P…")`: records a payment.
 - `purgePaid()`: deletes the addresses of paid participants.
+- `dailyMaintenance()`: applies the retention rules now. `setup()` installs a daily trigger for it.
 
 Optional settings go under Project Settings › Script Properties:
 - `TARGET_N`: the registration cap, default 100 for a study target of 60–100;
@@ -63,7 +69,8 @@ Optional settings go under Project Settings › Script Properties:
 - `SCENARIOS_PER_PARTICIPANT`, default 4;
 - `TOKEN_TTL_HOURS`, default 72;
 - the quota shares;
-- `MIN_KNOWLEDGE_SECONDS`, default 8.
+- `MIN_KNOWLEDGE_SECONDS`, default 8;
+- `PI_EMAIL`, `HRPO_CONTACT`, `END_DATE`: text in the debriefing e-mail (the on-screen versions are in `docs/js/config.js`).
 
 ## Demo mode
 
@@ -141,10 +148,10 @@ python3 analysis/ai_flags.py Sessions.csv Answers.csv Traces.csv > flags.csv
 
 It also gives an ordinal `breadth_level` from 0 to 3. `pairs.csv` holds the agent − regular difference for each participant and scenario, together with which version came first. These measures are mechanical: correctness against each scenario's answer key still needs the team's rubric.
 
-## Points for the IRB modification
+## Points for the IRB protocol
 
-- **Hidden marker.** It is a form of incomplete disclosure. It is explained in the debrief, which also offers withdrawal.
+- **Hidden marker.** It is a form of incomplete disclosure. It is explained in the debriefing statement, after which participants choose whether to submit.
 - **Storage and access.** Data is stored in UMass Google Workspace. Addresses are kept in a separate CONTACTS file with restricted access and deleted after payment.
 - **Phones are blocked** (`requireDesktop`). This narrows the sample slightly but keeps the scenario display consistent.
 - **Q7 attack items are not included**, as decided. Confidence items Q4–Q5 and the perception items P1–P6 were removed in v2.
-- **Placeholders to fill:** payment amount, IRB summary text, model ID in S6, list of countries, and minimum times from the pilot.
+- **Placeholders to fill:** in `docs/js/config.js`, payment amount and details, PI e-mail, HRPO e-mail, end date, list of countries; in Script Properties, `PI_EMAIL`, `HRPO_CONTACT`, `END_DATE`; minimum times from the pilot.

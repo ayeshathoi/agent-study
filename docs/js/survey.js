@@ -26,7 +26,11 @@
     let res;
     try { res = await T.api.call("start", { token }); }
     catch (e) { return message("Connection problem", "We could not reach the study server. Please reload this page in a minute."); }
-    if (res.status === "done") return message("Already completed", "This survey has already been submitted. Thank you for taking part.");
+    if (res.status === "done") return message("Already completed", "This survey has already been completed. Thank you for taking part.");
+    if (res.status === "decide") {   // finished earlier but closed the page before choosing whether to submit
+      T.enabled = false;
+      return debrief(res.code, res.decision);
+    }
     if (res.status === "expired") return message("Link expired", `This link has expired. Please contact ${CFG.contactEmail} for a new one.`);
     if (res.status !== "ok") return message("Link not valid", `This link is not valid. Please check your e-mail or contact ${CFG.contactEmail}.`);
     state = { session: res.session, pid: res.pid, plan: res.plan, done: new Set() };
@@ -70,6 +74,7 @@
     if (idx >= pages.length) return finish();
     document.getElementById("bar").style.width = Math.round((idx / pages.length) * 100) + "%";
     T.setPage(pages[idx].name);
+    document.body.classList.toggle("printable", pages[idx].name === "consent");
     pages[idx].render();
     app.dataset.page = pages[idx].name;
     window.scrollTo(0, 0);
@@ -105,7 +110,8 @@
 
   // ---------------------------------------------------------------- consent, background, definition
   function consentPage() {
-    const btn = pageShell("Consent and study rules", C.CONSENT.map(R.itemHTML).join(""), "Continue");
+    const btn = pageShell("Consent document", C.CONSENT_DOC + C.CONSENT.map(R.itemHTML).join(""), "Continue");
+    app.querySelector(".secondary").classList.add("no-print");
     R.wire(app, C.CONSENT);
     btn.onclick = async () => {
       if (!R.validate(app, C.CONSENT)) return;
@@ -273,20 +279,58 @@
     T.flushFields();
     T.flush();
     const s = Object.assign({}, T.summary, summary);
-    app.innerHTML = `<div class="card"><p class="muted">Submitting…</p></div>`;
+    app.innerHTML = `<div class="card"><p class="muted">Saving…</p></div>`;
     let res = null;
     for (let attempt = 0; attempt < 3 && !(res && res.status === "ok"); attempt++) {
       try { res = await T.api.call("submit", { session: state.session, summary: s }); } catch (e) { await new Promise((r) => setTimeout(r, 2000)); }
     }
-    if (!res || res.status !== "ok") return message("Not submitted yet", `We could not submit your answers. Please reload this page; if this continues, contact ${CFG.contactEmail}.`);
-    try { sessionStorage.removeItem("study_t"); } catch (e) { /* ignore */ }
+    if (!res || res.status !== "ok") return message("Not saved yet", `We could not save your answers. Please reload this page; if this continues, contact ${CFG.contactEmail}.`);
     T.enabled = false;
+    debrief(res.code, res.decision);
+  }
+
+  // ---------------------------------------------------------------- debriefing and submission choice
+  function debrief(code, decision) {
     document.getElementById("bar").style.width = "100%";
+    document.body.classList.add("printable");
     app.classList.remove("nocopy");
-    app.innerHTML = `<div class="card"><h1>Thank you</h1>
-      <p>Your participant code is <span class="code-box">${R.esc(res.code)}</span>. Please keep it in case you contact us.</p>
-      <h2>About this study</h2>${C.DEBRIEF}
-      ${T.api.demo ? `<p class="rules">Demo mode: <a href="demo/data.html">see every answer and trace event recorded in this session</a>.</p>` : ""}</div>`;
+    app.dataset.page = "debrief";
+    app.innerHTML = `<div class="card"><h1>About this study</h1>${C.DEBRIEF}
+      <p>Your participant code is <span class="code-box">${R.esc(code)}</span>. Please keep it in case you contact us.</p>
+      <p class="no-print"><button type="button" class="secondary" id="print">Save or print this page</button></p>
+      <h2>Do you agree to submit your answers?</h2>
+      <p>Now that you have read about the study, please choose one option.</p>
+      <div class="choice no-print"><button id="agree">I agree to submit my answers</button>
+        <button id="decline" class="secondary">I do not agree (my answers will be deleted)</button></div>
+      <p id="err" class="muted" hidden></p></div>`;
+    window.scrollTo(0, 0);
+    document.getElementById("print").onclick = () => window.print();
+    const choose = async (agree) => {
+      const btns = app.querySelectorAll(".choice button");
+      btns.forEach((b) => (b.disabled = true));
+      let r = null;
+      for (let attempt = 0; attempt < 3 && !(r && r.status === "ok"); attempt++) {
+        try { r = await T.api.call("decide", { decision, agree }); } catch (e) { await new Promise((ok) => setTimeout(ok, 2000)); }
+      }
+      if (!r || r.status !== "ok") {
+        btns.forEach((b) => (b.disabled = false));
+        const err = document.getElementById("err");
+        err.hidden = false;
+        err.textContent = `We could not record your choice. Please try again; if this continues, contact ${CFG.contactEmail}.`;
+        return;
+      }
+      try { sessionStorage.removeItem("study_t"); } catch (e) { /* ignore */ }
+      const card = app.querySelector(".card");
+      card.querySelector(".choice").remove();
+      const done = document.createElement("div");
+      done.innerHTML = agree
+        ? `<p class="rules">Thank you. Your answers have been submitted. You may close this page.</p>`
+        : `<p class="rules">Your answers and the records of your session have been deleted. Your payment is not affected. Thank you for your time. You may close this page.</p>`;
+      if (T.api.demo) done.innerHTML += `<p class="rules">Demo mode: <a href="demo/data.html">see what was recorded in this session</a>.</p>`;
+      card.appendChild(done);
+    };
+    document.getElementById("agree").onclick = () => choose(true);
+    document.getElementById("decline").onclick = () => choose(false);
   }
 
   boot();

@@ -80,8 +80,17 @@ test("eligible -> e-mail -> start -> save -> trace -> submit", () => {
   const sess = g.table(g.dataId, "Sessions")[0];
   assert.strictEqual(sess.status, "submitted");
   assert.ok(sess.flags.includes("copy_paste_attempt") && sess.flags.includes("away_over_60s") && sess.flags.includes("canary"));
-  assert.strictEqual(g.post({ action: "start", token }).status, "invalid");   // token cleared after submission
+  assert.ok(sub.decision, "decision token returned");
   assert.strictEqual(g.post({ action: "save", session: s2.session, page: "x", answers: {} }).status, "invalid_session");
+  // reopening the link before choosing offers the choice again, with a new decision token
+  const back = g.post({ action: "start", token });
+  assert.strictEqual(back.status, "decide");
+  assert.strictEqual(g.post({ action: "decide", decision: sub.decision, agree: true }).status, "invalid");   // old token replaced
+  const d = g.post({ action: "decide", decision: back.decision, agree: true });
+  assert.strictEqual(d.status, "ok"); assert.strictEqual(d.agreed, true);
+  assert.strictEqual(g.table(g.dataId, "Sessions")[0].decision, "agreed");
+  assert.ok(g.table(g.dataId, "Answers").length > 0, "answers kept on agree");
+  assert.strictEqual(g.post({ action: "start", token }).status, "invalid");   // token cleared after the choice
 
   // the same address cannot qualify again
   const again = g.post({ action: "prescreen", answers: GOOD, meta: META });
@@ -188,6 +197,54 @@ test("test address: unlimited registrations, .edu accepted, rows labelled test, 
   g.props.TEST_EMAILS = "none";
   assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "amostofa@umass.edu" }), meta: META }).status, "sent");
   assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "amostofa@umass.edu" }), meta: META }).status, "sent");   // resend while pending
+});
+
+
+function finishOne(g, email) {
+  g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: email }), meta: META });
+  const token = tokenFrom(g.mail[g.mail.length - 1]);
+  const s = g.post({ action: "start", token });
+  g.post({ action: "save", session: s.session, page: "consent", answers: { C1: "I agree" } });
+  g.post({ action: "trace", session: s.session, events: [{ s: 1, t: 5, p: "consent", e: "page_enter" }] });
+  return { token, s };
+}
+
+test("declining after the debriefing deletes answers and traces, payment status unchanged", () => {
+  const g = load();
+  const { s } = finishOne(g, "lee@acme-corp.com");
+  const sub = g.post({ action: "submit", session: s.session, summary: {} });
+  const d = g.post({ action: "decide", decision: sub.decision, agree: false });
+  assert.strictEqual(d.status, "ok"); assert.strictEqual(d.agreed, false);
+  assert.strictEqual(g.table(g.dataId, "Answers").filter((r) => r.pid === s.pid).length, 0);
+  assert.strictEqual(g.table(g.dataId, "Traces").filter((r) => r.pid === s.pid).length, 0);
+  const sess = g.table(g.dataId, "Sessions")[0];
+  assert.strictEqual(sess.decision, "declined"); assert.strictEqual(sess.summary_json, "");
+  assert.strictEqual(g.table(g.contactsId(), "Contacts")[0].status, "submitted");   // still paid
+  assert.strictEqual(g.post({ action: "decide", decision: sub.decision, agree: true }).status, "invalid");   // one choice only
+});
+
+test("retention rules: old ineligible screening, expired unfinished sessions, undecided submissions", () => {
+  const g = load();
+  g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS8: "Action" }), meta: META });   // ineligible
+  const a = finishOne(g, "ana@acme-corp.com");     // will expire unfinished
+  const b = finishOne(g, "ben@other-corp.com");    // finishes, never chooses
+  g.post({ action: "submit", session: b.s.session, summary: {} });
+  const old = new Date(Date.now() - 31 * 86400 * 1000);
+  const pre = g.books.DATA1.getSheetByName("Prescreen")._data; pre[1][0] = old;   // first row: the ineligible one
+  const ses = g.books.DATA1.getSheetByName("Sessions")._data;
+  ses[2][ses[0].indexOf("submitted")] = new Date(Date.now() - 80 * 3600 * 1000);
+  const con = g.books.CONTACTS1.getSheetByName("Contacts")._data;
+  con[1][con[0].indexOf("token_expires")] = Math.floor(Date.now() / 1000) - 10;
+  const mailsBefore = g.mail.length;
+  const out = g.ctx.maintenance(true);
+  assert.strictEqual(out.screening, 1); assert.strictEqual(out.expired, 1); assert.strictEqual(out.undecided, 1);
+  assert.strictEqual(g.table(g.dataId, "Prescreen").length, 2);   // registered participants' screening rows stay
+  assert.strictEqual(g.table(g.dataId, "Answers").length, 0);
+  assert.strictEqual(g.table(g.dataId, "Traces").length, 0);
+  assert.strictEqual(g.mail.length, mailsBefore + 1);
+  assert.ok(/did not finish/.test(g.mail[g.mail.length - 1].body) && /What we did not tell you/.test(g.mail[g.mail.length - 1].body));
+  assert.strictEqual(g.post({ action: "start", token: a.token }).status, "invalid");
+  assert.strictEqual(g.ctx.maintenance(false), "skipped");   // at most once a day unless forced
 });
 
 console.log(`\n${passed} backend tests passed`);

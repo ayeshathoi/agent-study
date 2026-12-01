@@ -25,8 +25,10 @@
     }
     app.innerHTML = `<div class="card">
       <h1>Who can take part?</h1>
-      <p>We are recruiting developers and engineers who set up cloud permissions for a study on how they make these decisions. These questions take about 3 minutes and decide whether you are eligible. Eligible participants receive a link to a ${CFG.minutes}-minute online survey that pays ${R.esc(CFG.payment)}.</p>
-      <p class="rules">Please answer from your own knowledge. Copying and pasting are disabled, and this form records how long each page takes and whether you leave it. It does not record which keys you press or anything outside this page.</p>
+      <p>Researchers at the University of Massachusetts Amherst are studying how developers set up permissions for cloud applications. These questions take about 3 minutes and decide whether you are eligible. Eligible participants receive a link to a ${CFG.minutes}-minute online survey that pays ${R.esc(CFG.payment)}.</p>
+      <p>The questions ask about your role, your experience with cloud permissions and AWS, and include two short AWS questions. If you are eligible, you will be asked for your work or institutional e-mail address so that we can send you a personal survey link. Your address is stored separately from your answers, used only for this study and payment, and deleted after payment.</p>
+      <p class="rules">Please answer from your own knowledge. Copying and pasting are disabled, and this form records how long each page takes and whether you leave it. It does not record which keys you press or anything outside this page. Answers of people who are not eligible are deleted after 30 days.</p>
+      <p>Taking part is voluntary, and you may stop at any time by closing this page. Questions: ${R.esc(CFG.contactEmail)}. Continuing indicates that you agree to answer the screening questions.</p>
       <div class="actions"><button id="go">Start</button></div></div>`;
     document.getElementById("go").onclick = () => { started = T.now(); show(0); };
   }

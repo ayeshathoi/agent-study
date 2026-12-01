@@ -99,7 +99,7 @@ def main():
 
         # ---------------- survey
         page.goto(link)
-        page.wait_for_selector("text=Consent and study rules")
+        page.wait_for_selector("text=Consent document")
         assert "t=" not in page.url, "token must be removed from the address bar"
         answer_visible(page, {})
         next_page(page)
@@ -162,6 +162,9 @@ def main():
         page.wait_for_selector("text=Your participant code is")
         page.screenshot(path=f"{SHOTS}/shot_debrief.png", full_page=True)
         code = page.inner_text(".code-box")
+        assert page.is_visible("text=What we did not tell you at the start")
+        page.click("#agree")
+        page.wait_for_selector("text=Your answers have been submitted")
         time.sleep(0.5)
         browser.close()
 
@@ -169,7 +172,7 @@ def main():
     d = get("/_data")
     assert not errors, errors
     sess = d["Sessions"][0]
-    assert sess["status"] == "submitted" and sess["pid"] == code
+    assert sess["status"] == "submitted" and sess["pid"] == code and sess["decision"] == "agreed", sess
     flags = sess["flags"].split(",")
     for f in ("copy_paste_attempt", "canary", "fast_scenarios", "bulk_text_insert"):
         assert f in flags, (f, flags)

@@ -5,7 +5,10 @@ window.STUDY_CONFIG = {
   backendUrl: "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec",
   contactEmail: "amostofa@umass.edu",
   payment: "[amount]",
-  irbSummary: "[IRB summary: protocol number, risks, data handling, contact for questions about your rights]",
+  paymentDetails: "[Payment method and timing.]",
+  piEmail: "[PI e-mail]",                              // Dr. Pubali Datta
+  hrpoContact: "(413) 545-3428 or [HRPO e-mail]",      // UMass Amherst Human Research Protection Office
+  endDate: "[end date]",                               // until when participants are asked not to share the purpose
   modelId: "[model ID]",
   minutes: 45,
 

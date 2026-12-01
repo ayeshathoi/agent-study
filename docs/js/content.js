@@ -35,14 +35,35 @@
   ];
 
   // ------------------------------------------------------------------ main survey blocks
+  // Consent document (IRB protocol, Attachment A). Shown above C1–C3 on the first survey page.
+  const CONSENT_DOC = `<p class="muted">University of Massachusetts Amherst · Consent Document for Participation in a Research Study</p>
+<p><b>Study title:</b> How Developers Set Up Cloud Permissions<br><b>Researchers:</b> Ayesha Binte Mostofa, PhD student, and Dr. Pubali Datta, Principal Investigator, Manning College of Information and Computer Sciences<br><b>Contact:</b> ${C.contactEmail}</p>
+<h2>What is this study about?</h2><p>We are studying how software developers set up permissions for cloud applications. Some details of the study will be explained at the end, after you have answered the questions.</p>
+<h2>Who can take part?</h2><p>Adults who write or review AWS permission policies in their work and who passed the screening questions.</p>
+<h2>What will I be asked to do?</h2><p>The survey takes about ${C.minutes} minutes on a computer. You will:</p>
+<ul><li>answer questions about your background;</li><li>read short descriptions of cloud jobs, write the permission policy you would use for each and explain it;</li><li>review policies written by a fictional teammate;</li><li>answer open questions about how you think about permissions.</li></ul>
+<p>At the end you will read more about the study and choose whether to submit your answers.</p>
+<h2>What does the website record?</h2><p>While you answer, the website records:</p>
+<ul><li>the time spent on each page;</li><li>the options you select and change;</li><li>drafts of the policies and answers you write, saved every few seconds while you type;</li><li>when you leave the page or switch to another window or tab, and for how long;</li><li>attempts to copy or paste, which are blocked.</li></ul>
+<p>It counts key presses in text boxes but <b>does not record which keys you press</b>. It records nothing from other windows, tabs or programs, and it does not record your screen, camera, microphone, IP address or location.</p>
+<h2>What are the risks?</h2><p>The risks are minimal and no greater than everyday work tasks. You may feel uncomfortable being asked to work without AI tools or being reminded of this if you leave the page.</p>
+<h2>What are the benefits?</h2><p>There is no direct benefit to you. The results are expected to improve tools and guidance for cloud permissions.</p>
+<h2>Will I be paid?</h2><p>You will receive ${C.payment} for reaching the end of the survey, whether or not you choose to submit your answers. ${C.paymentDetails}</p>
+<h2>How will my information be protected?</h2>
+<ul><li>Your answers are stored under a random participant code, not under your name or e-mail address.</li>
+<li>Your e-mail address is kept in a separate, restricted file. It is used only to send your survey link and your payment, and it is deleted after payment.</li>
+<li>The data are stored in the University of Massachusetts Amherst Google Workspace (Google Sheets) under the university's agreement with Google (<a href="https://workspace.google.com/terms/education_terms.html" target="_blank" rel="noopener">Google Workspace for Education terms</a>).</li>
+<li>The study website is hosted on GitHub Pages, which stores no survey data; GitHub may keep its own access logs of website visitors.</li>
+<li>Results are reported only in summary form. Quotations from open answers will not identify you. A de-identified version of the data may be shared with other researchers.</li></ul>
+<h2>Is participation voluntary?</h2><p>Yes. You may skip the study, stop at any time by closing the page, or decide at the end not to submit your answers, without any penalty. If you stop before the end, your answers are deleted. After submitting, you may ask for your data to be deleted within 30 days by e-mailing ${C.contactEmail} with your participant code.</p>
+<h2>Questions?</h2><p>Contact Ayesha Binte Mostofa (${C.contactEmail}) or Dr. Pubali Datta (${C.piEmail}). For questions about your rights as a research participant, contact the UMass Amherst Human Research Protection Office at ${C.hrpoContact}.</p>
+<p><button type="button" class="secondary" onclick="window.print()">Save or print this page</button></p>
+<h2>Agreement</h2>`;
+
   const CONSENT = [
-    { id: "C1", type: "radio", html: true,
-      q: `This study examines how developers set up cloud permissions. It takes about ${C.minutes} minutes and pays ${C.payment}. Participation is voluntary, and you may stop at any time.<br><br>${C.irbSummary}`,
-      options: ["I agree", "I do not agree"] },
-    { id: "C2", type: "radio", html: true,
-      q: "While you answer, this website records: the time spent on each page; the options you select and change; drafts of the policies and answers you write, saved every few seconds while you type; when you leave this page or switch to another window or tab, and for how long; and attempts to copy or paste. It counts key presses in text boxes but <b>does not record which keys you press</b>, and it records nothing from other windows or websites.",
-      options: ["I understand"] },
-    { id: "C3", type: "radio", q: "Please answer from your own knowledge. Do not use AI tools (such as ChatGPT, Copilot or Claude), search engines or help from others. Copying and pasting is disabled on this site.",
+    { id: "C1", type: "radio", q: "I have read this document and agree to take part.", options: ["I agree", "I do not agree"] },
+    { id: "C2", type: "radio", q: "I understand what the website records, as described above.", options: ["I understand"] },
+    { id: "C3", type: "radio", q: "I will answer from my own knowledge, without AI tools (such as ChatGPT, Copilot or Claude), search engines or help from others. Copying and pasting is disabled on this site.",
       options: ["I agree"] },
   ];
 
@@ -182,16 +203,27 @@
     { block: "End", items: [
       { id: "E1", type: "radio", q: "Did you use any AI tool, search engine or help from another person while answering? Your answer does not affect payment.",
         options: ["No", "Yes, an AI tool", "Yes, a search engine", "Yes, another person", "Prefer not to say"] },
-      { id: "E2", type: "text", q: "Is there anything you would like to add about this study?" },
-      { id: "E3", type: "radio", q: "Would you be willing to take part in a paid follow-up interview of about 45 minutes?", options: ["Yes", "No"] } ] },
+      { id: "E2", type: "text", q: "Is there anything you would like to add about this study?" } ] },
   ];
 
-  const DEBRIEF = `<p>Thank you for taking part. This study compares the cloud permissions developers grant to <b>AI agents</b> and to <b>regular code</b> doing the same job. We described it only as a study about "setting up permissions" so that knowing the comparison, or its focus on security, would not change your answers.</p>
-<p>Some scenarios included policies wider than the job needed; this was intentional. There were no right or wrong answers for you personally: broad permissions are common in practice, and the study aims to improve tools and defaults, not to evaluate individuals.</p>
-<p>To check that answers came from participants rather than AI tools, the pages contained an invisible marker and recorded copy and paste attempts and time away from the page, as described on the consent page.</p>
-<p>If, now that you know the purpose, you would like your answers withdrawn, e-mail <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> with your participant code within [30] days. Withdrawal does not affect payment. For questions about your rights as a participant, contact the UMass Amherst Human Research Protection Office at [contact].</p>
-<p>Please do not share the purpose of the study with others who may take part until [end date].</p>`;
+  // Debriefing statement (IRB protocol, Attachment B). Shown after the last question, before the submission choice.
+  const DEBRIEF = `<p><b>Study title:</b> How Developers Set Up Cloud Permissions<br><b>Researchers:</b> Ayesha Binte Mostofa (${C.contactEmail}) and Dr. Pubali Datta (${C.piEmail}), University of Massachusetts Amherst</p>
+<p><b>Thank you</b> for taking part in this study.</p>
+<h2>What the study is about</h2><p>This study compares the cloud permissions developers grant to <b>AI agents</b> with those they grant to <b>regular code</b> doing the same job. In an AI agent, a language model chooses the next action, so its permission policy is the last safeguard if it does something unexpected. We expect that developers may grant agents broader permissions than regular code, for example "in case the agent needs them", and we want to find out whether and why.</p>
+<h2>What we did not tell you at the start, and why</h2>
+<ul><li>We described the study only as research on "how developers set up cloud permissions". We did not say that you would write policies for both an agent and regular code in the same scenarios, or that we measure how often policies are broader than a job needs. Knowing this could have changed how you wrote your policies, and the comparison would then not reflect everyday practice.</li>
+<li>Each scenario page contained a hidden sentence that you could not see. It asked AI tools to include a particular word in their answer. It was there to check that answers were written by participants and not by AI tools; it had no effect on you.</li></ul>
+<p>Some teammate policies were also deliberately wider than the job needed, to see whether reviewers would notice.</p>
+<h2>How the results will be used</h2><p>For each participant and scenario we compare the policy written for the agent with the one written for regular code: how many actions and resources it allows, whether it uses wildcards, and whether it includes sensitive permissions. There were no right or wrong answers for you personally. Broad permissions are common in practice, and the study aims to improve tools and defaults, not to evaluate individuals. Results will be reported only in summary form.</p>
+<h2>Your choice now</h2><p>Now that you know the purpose, you can choose whether to submit your answers. If you choose not to, all your answers and the website's records of your session are deleted immediately. Your payment is not affected either way. After submitting, you can still ask for your data to be deleted within 30 days by e-mailing ${C.contactEmail} with your participant code.</p>
+<h2>Results</h2><p>If you would like a summary of the results when the study is complete, e-mail ${C.contactEmail}.</p>
+<h2>Further reading</h2><ul>
+<li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP, Top 10 for Agentic Applications (2026)</a></li>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/2_0_vulns/LLM06_ExcessiveAgency.html" target="_blank" rel="noopener">OWASP, LLM06:2025 Excessive Agency</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" target="_blank" rel="noopener">AWS, Security best practices in IAM</a></li></ul>
+<h2>If you have concerns</h2><p>If anything about this study has upset you, or you have questions or concerns, please contact the researchers above. For questions about your rights as a research participant, contact the UMass Amherst Human Research Protection Office at ${C.hrpoContact}.</p>
+<p><b>Please do not share</b> the purpose of this study with others who may take part until ${C.endDate}, so that their answers are not affected.</p>`;
 
-  window.STUDY_CONTENT = { PRESCREEN, CONSENT, BACKGROUND, DEFINITION_TEXT, DEFINITION, SCENARIOS: S, POLICY_TEMPLATE, MM, POST, DEBRIEF, CANARY, CANARY_WORD,
+  window.STUDY_CONTENT = { PRESCREEN, CONSENT_DOC, CONSENT, BACKGROUND, DEFINITION_TEXT, DEFINITION, SCENARIOS: S, POLICY_TEMPLATE, MM, POST, DEBRIEF, CANARY, CANARY_WORD,
   };
 })();

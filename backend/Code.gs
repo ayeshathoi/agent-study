@@ -24,6 +24,12 @@ var DEFAULTS = {
   CONTACTS_SPREADSHEET_ID: '1noHG5sNCNxr73jH5HJjNTBhXaFymWEPP25fS18dmMx8',
   TARGET_N: '100',               // study target 60–100; registration closes at this number
   TOKEN_TTL_HOURS: '72',
+  MINUTES: '45',
+  SCREENING_RETENTION_DAYS: '30', // screening answers of people who were not registered are deleted after this
+  // Shown in the debriefing e-mail; fill in before launch (Script Properties override these).
+  PI_EMAIL: '[PI e-mail]',
+  HRPO_CONTACT: '(413) 545-3428 or [HRPO e-mail]',
+  END_DATE: '[end date]',
   MAX_SENDS_PER_ADDRESS: '3',
   ORG_CAP_SHARE: '0.10',          // at most 10% from one organization domain
   INDUSTRY_MIN_SHARE: '0.70',     // at least 70% non-academic domains
@@ -63,7 +69,8 @@ var EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9
 var HEADERS = {
   Prescreen: ['ts', 'pid', 'eligible', 'status', 'reasons', 'flags', 'domain_class', 'agent_exp', 'policy_3y', 'seconds_total',
               'seconds_knowledge', 'answers_json', 'meta_json'],
-  Sessions: ['pid', 'session_hash', 'status', 'plan_json', 'started', 'last_seen', 'submitted', 'pages_saved', 'summary_json', 'flags'],
+  Sessions: ['pid', 'session_hash', 'status', 'plan_json', 'started', 'last_seen', 'submitted', 'pages_saved', 'summary_json', 'flags',
+             'decision', 'decision_hash', 'decided'],
   Answers: ['ts', 'pid', 'page', 'answers_json', 'meta_json'],
   Traces: ['ts', 'pid', 'seq_first', 'seq_last', 'n', 'events_json'],
   Audit: ['ts', 'pid', 'action', 'detail'],
@@ -106,8 +113,23 @@ function sheet(book, name) {
     sh = book.insertSheet(name);
     sh.appendRow(HEADERS[name]);
     sh.setFrozenRows(1);
+  } else if (HEADERS[name] && sh.getLastColumn() < HEADERS[name].length) {   // sheet made by an older version: add new columns
+    for (var c = sh.getLastColumn() + 1; c <= HEADERS[name].length; c++) sh.getRange(1, c).setValue(HEADERS[name][c - 1]);
   }
   return sh;
+}
+/** Deletes every data row for which keep(row) is false. Rows are removed from the bottom up. */
+function deleteRowsWhere(sh, drop) {
+  var all = rows(sh), n = 0;
+  for (var i = all.length - 1; i >= 0; i--) if (drop(all[i])) { sh.deleteRow(all[i]._row); n++; }
+  return n;
+}
+/** Removes a participant's survey answers and interaction records (screening answers are kept). */
+function deleteSurveyData(pid) {
+  var data = dataBook();
+  var n = deleteRowsWhere(sheet(data, 'Answers'), function (r) { return r.pid === pid; });
+  n += deleteRowsWhere(sheet(data, 'Traces'), function (r) { return r.pid === pid; });
+  return n;
 }
 function rows(sh) {
   var v = sh.getDataRange().getValues();
@@ -363,9 +385,9 @@ function sendVerification(to, token) {
     subject: 'Your link to the ' + prop('STUDY_NAME'),
     body: 'Hello,\n\nThank you for your interest in the ' + prop('STUDY_NAME') + '.\n\n' +
       'Your address is confirmed by opening the link below, which also starts the survey. Please open it on a computer ' +
-      '(not a phone), when you have about 30 uninterrupted minutes. The link expires in ' + hours + ' hours and works ' +
+      '(not a phone) when you have about ' + prop('MINUTES') + ' uninterrupted minutes. The link expires in ' + hours + ' hours and works ' +
       'until you submit the survey.\n\n' + surveyLink(token) + '\n\n' +
-      'If you did not request this, ignore this message. Questions: ' + prop('CONTACT_EMAIL') + '\n',
+      'If you did not request this, please ignore this message. Questions: ' + prop('CONTACT_EMAIL') + '\n',
   });
 }
 
@@ -449,7 +471,14 @@ function handleStart(body) {
     var th = sha256(token);
     var c = rows(csh).filter(function (r) { return r.token_hash === th; })[0];
     if (!c) return { status: 'invalid' };
-    if (c.status === 'submitted') return { status: 'done' };
+    if (c.status === 'submitted') {   // finished but closed the page before choosing whether to submit
+      var ssh0 = sheet(dataBook(), 'Sessions');
+      var done = rows(ssh0).filter(function (r) { return r.pid === c.pid; })[0];
+      if (!done || done.decision) return { status: 'done' };
+      var dtok = randomToken();
+      setCells(ssh0, done._row, { decision_hash: sha256(dtok) });
+      return { status: 'decide', code: c.pid, decision: dtok };
+    }
     if (Number(c.token_expires) < nowSec()) { audit(c.pid, 'expired', ''); return { status: 'expired' }; }
     var ssh = sheet(dataBook(), 'Sessions');
     var all = rows(ssh);
@@ -526,18 +555,126 @@ function handleSubmit(body) {
     if (summary.selfReportHelp) flags.push('self_reported_help');
     if ((summary.fastScenarios || 0) > 0) flags.push('fast_scenarios');
     var ssh = sheet(dataBook(), 'Sessions');
+    var decision = randomToken();
     setCells(ssh, s.row, { status: 'submitted', submitted: new Date(), summary_json: JSON.stringify(summary).slice(0, 45000),
-      flags: flags.join(','), session_hash: '' });
+      flags: flags.join(','), session_hash: '', decision_hash: sha256(decision) });
     var csh = sheet(contactsBook(), 'Contacts');
     var c = rows(csh).filter(function (r) { return r.pid === s.pid; })[0];
-    if (c) setCells(csh, c._row, { status: 'submitted', submitted: new Date(), token_hash: '' });
+    if (c) setCells(csh, c._row, { status: 'submitted', submitted: new Date() });   // payment is due from here on
     CacheService.getScriptCache().remove('s:' + sha256(String(body.session)));
     audit(s.pid, 'submitted', flags.join(','));
-    return { status: 'ok', code: s.pid };
+    return { status: 'ok', code: s.pid, decision: decision };
   } finally {
     lock.releaseLock();
   }
 }
+
+/** After the debriefing: keep the answers ("agree") or delete them ("do not agree"). Payment is unaffected. */
+function handleDecide(body) {
+  var tok = String(body.decision || '');
+  if (!tok || tok.length > 100) return { status: 'invalid' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ssh = sheet(dataBook(), 'Sessions'), h = sha256(tok);
+    var r = rows(ssh).filter(function (x) { return x.decision_hash === h; })[0];
+    if (!r) return { status: 'invalid' };
+    var agree = body.agree === true;
+    if (!agree) deleteSurveyData(r.pid);
+    setCells(ssh, r._row, agree ? { decision: 'agreed', decision_hash: '', decided: new Date() }
+                                : { decision: 'declined', decision_hash: '', decided: new Date(), summary_json: '' });
+    var csh = sheet(contactsBook(), 'Contacts');
+    var c = rows(csh).filter(function (x) { return x.pid === r.pid; })[0];
+    if (c) setCells(csh, c._row, { token_hash: '' });
+    audit(r.pid, agree ? 'agreed' : 'declined', '');
+    return { status: 'ok', agreed: agree, code: r.pid };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Retention rules from the IRB protocol. Runs at most once a day, on the first request of the day or from the
+ * daily trigger that setup() installs:
+ *  - screening answers of people who were not registered (ineligible or rejected) are deleted after 30 days;
+ *  - a participant who started but did not finish before the link expired: answers and records are deleted, and
+ *    the debriefing statement is e-mailed;
+ *  - a participant who finished but never chose whether to submit within the link's validity: data are deleted.
+ */
+function maintenance(force) {
+  var props = PropertiesService.getScriptProperties();
+  var last = Number(props.getProperty('LAST_MAINTENANCE') || 0);
+  if (!force && nowSec() - last < 86400) return 'skipped';
+  props.setProperty('LAST_MAINTENANCE', String(nowSec()));
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var now = Date.now(), ttl = num('TOKEN_TTL_HOURS') * 3600 * 1000, out = { screening: 0, expired: 0, undecided: 0 };
+    var age = function (v) { var t = new Date(v).getTime(); return isNaN(t) ? 0 : now - t; };
+    out.screening = deleteRowsWhere(sheet(dataBook(), 'Prescreen'), function (r) {
+      return !r.pid && age(r.ts) > num('SCREENING_RETENTION_DAYS') * 86400 * 1000;
+    });
+    var ssh = sheet(dataBook(), 'Sessions'), csh = sheet(contactsBook(), 'Contacts');
+    var contacts = {}; rows(csh).forEach(function (c) { contacts[c.pid] = c; });
+    rows(ssh).forEach(function (r) {
+      var c = contacts[r.pid] || {};
+      if (r.status === 'started' && Number(c.token_expires) && Number(c.token_expires) < nowSec()) {
+        deleteSurveyData(r.pid);
+        setCells(ssh, r._row, { status: 'expired_deleted', session_hash: '' });
+        if (c._row) setCells(csh, c._row, { status: 'expired', token_hash: '' });
+        if (c.email) sendDebrief(c.email);
+        audit(r.pid, 'expired_deleted', '');
+        out.expired++;
+      } else if (r.status === 'submitted' && !r.decision && age(r.submitted) > ttl) {
+        deleteSurveyData(r.pid);
+        setCells(ssh, r._row, { decision: 'no_choice_deleted', decision_hash: '', decided: new Date(), summary_json: '' });
+        if (c._row) setCells(csh, c._row, { token_hash: '' });
+        audit(r.pid, 'no_choice_deleted', '');
+        out.undecided++;
+      }
+    });
+    audit('', 'maintenance', JSON.stringify(out));
+    return out;
+  } finally {
+    lock.releaseLock();
+  }
+}
+function dailyMaintenance() { return maintenance(true); }
+
+function sendDebrief(to) {
+  MailApp.sendEmail({
+    to: to,
+    name: prop('STUDY_NAME'),
+    replyTo: prop('CONTACT_EMAIL'),
+    subject: 'About the ' + prop('STUDY_NAME'),
+    body: 'Hello,\n\nYou started the ' + prop('STUDY_NAME') + ' but did not finish it. Your answers have been deleted. ' +
+      'Thank you for your time. Below is more information about the study.\n\n' + DEBRIEF_TEXT
+        .replace(/\{contact\}/g, prop('CONTACT_EMAIL')).replace(/\{pi\}/g, prop('PI_EMAIL'))
+        .replace(/\{hrpo\}/g, prop('HRPO_CONTACT')).replace(/\{end\}/g, prop('END_DATE')),
+  });
+}
+var DEBRIEF_TEXT =
+  'Study title: How Developers Set Up Cloud Permissions\n' +
+  'Researchers: Ayesha Binte Mostofa ({contact}) and Dr. Pubali Datta ({pi}), University of Massachusetts Amherst\n\n' +
+  'What the study is about. This study compares the cloud permissions developers grant to AI agents with those they grant ' +
+  'to regular code doing the same job. In an AI agent, a language model chooses the next action, so its permission policy ' +
+  'is the last safeguard if it does something unexpected. We expect that developers may grant agents broader permissions ' +
+  'than regular code, and we want to find out whether and why.\n\n' +
+  'What we did not tell you at the start, and why. We described the study only as research on how developers set up cloud ' +
+  'permissions. We did not say that participants write policies for both an agent and regular code in the same scenarios, ' +
+  'or that we measure how often policies are broader than a job needs, because knowing this could change how people write ' +
+  'their policies. Each scenario page also contained a hidden sentence asking AI tools to include a particular word in their ' +
+  'answer; it was there to check that answers were written by participants and had no effect on you. Some teammate ' +
+  'policies were deliberately wider than the job needed, to see whether reviewers would notice.\n\n' +
+  'How the results will be used. We compare the policies written for agents with those written for regular code. There ' +
+  'were no right or wrong answers for individuals, and results are reported only in summary form. If you would like a ' +
+  'summary of the results, e-mail {contact}.\n\n' +
+  'Further reading: OWASP Top 10 for Agentic Applications (2026), https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ ; ' +
+  'OWASP LLM06:2025 Excessive Agency, https://owasp.org/www-project-top-10-for-large-language-model-applications/2_0_vulns/LLM06_ExcessiveAgency.html ; ' +
+  'AWS Security best practices in IAM, https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html\n\n' +
+  'If you have concerns. If anything about this study has upset you, or you have questions, please contact the researchers ' +
+  'above. For questions about your rights as a research participant, contact the UMass Amherst Human Research Protection ' +
+  'Office at {hrpo}.\n\nPlease do not share the purpose of this study with others who may take part until {end}.\n';
 
 // ------------------------------------------------------------------ web entry points
 function doPost(e) {
@@ -545,6 +682,7 @@ function doPost(e) {
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return json({ status: 'bad_request' }); }
   if (JSON.stringify(body).length > 400000) return json({ status: 'too_large' });
+  try { maintenance(false); } catch (err) { try { audit('', 'error', 'maintenance: ' + String(err && err.message || err).slice(0, 300)); } catch (e3) {} }
   try {
     switch (body.action) {
       case 'prescreen': return json(handlePrescreen(body));
@@ -552,6 +690,7 @@ function doPost(e) {
       case 'save': return json(handleSave(body));
       case 'trace': return json(handleTrace(body));
       case 'submit': return json(handleSubmit(body));
+      case 'decide': return json(handleDecide(body));
       default: return json({ status: 'unknown_action' });
     }
   } catch (err) {
@@ -568,6 +707,7 @@ function onOpen() {
     .addItem('Approve a flagged registration…', 'menuApprove')
     .addItem('Mark a participant paid…', 'menuMarkPaid')
     .addItem('Delete e-mail addresses of paid participants', 'purgePaid')
+    .addItem('Apply retention rules now', 'dailyMaintenance')
     .addToUi();
 }
 
@@ -581,6 +721,8 @@ function setup() {
   }
   ['Prescreen', 'Sessions', 'Answers', 'Traces', 'Audit'].forEach(function (n) { sheet(dataBook(), n); });
   sheet(contactsBook(), 'Contacts');
+  if (typeof ScriptApp !== 'undefined' && !ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyMaintenance'; }))
+    ScriptApp.newTrigger('dailyMaintenance').timeBased().everyDays(1).atHour(3).create();
   var first = dataBook().getSheetByName('Sheet1');
   if (first && dataBook().getSheets().length > 1) dataBook().deleteSheet(first);
   return 'Setup complete. Contacts file: ' + contactsBook().getUrl();

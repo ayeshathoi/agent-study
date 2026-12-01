@@ -54,7 +54,9 @@ button:disabled { opacity: .55; cursor: wait; }
 .nocopy, .nocopy * { -webkit-user-select: none; user-select: none; }
 .nocopy textarea, .nocopy input { -webkit-user-select: text; user-select: text; }
 .canary { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media print { body * { visibility: hidden !important; } body::after { content: "Printing is disabled for this study."; visibility: visible; } }
+@media print { body:not(.printable) * { visibility: hidden !important; } body:not(.printable)::after { content: "Printing is disabled for this study."; visibility: visible; }
+  body.printable .bar, body.printable .actions, body.printable .no-print, body.printable .demo-banner { display: none !important; } }
+.choice { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
 .policy-editor { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; white-space: pre; overflow-wrap: normal; overflow-x: auto; background: #fbfcfd; }
 .policy-status { font-size: .9rem; margin: 6px 0 0; }
 .policy-status.ok { color: #2e6b3a; }

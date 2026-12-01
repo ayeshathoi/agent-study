@@ -15,6 +15,7 @@ function makeSheet(name) {
     appendRow: (row) => { data.push(row.slice()); return sh; },
     setFrozenRows: () => sh,
     getLastRow: () => data.length,
+    deleteRow: (r) => { data.splice(r - 1, 1); return sh; },
     getLastColumn: () => (data[0] || []).length,
     getDataRange: () => ({ getValues: () => data.map((r) => r.slice()) }),
     getRange: (r, c, nr, nc) => ({

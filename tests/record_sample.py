@@ -158,7 +158,7 @@ def main():
         link = [w for w in get("/_mail")[-1]["body"].split() if "survey.html?t=" in w][0]
 
         page.goto(link)
-        page.wait_for_selector("text=Consent and study rules")
+        page.wait_for_selector("text=Consent document")
         time.sleep(3); fill_choices(page, {"C1": "I agree", "C2": "I understand", "C3": "I agree"}); next_page(page)
         fill_choices(page, {"B1": "6–10", "B4": "101–1,000", "B6": "My team", "B7": "4", "ATT": "Somewhat disagree"})
         page.locator('[data-item="B2"] input[value="DynamoDB"]').check(); page.locator('[data-item="B3"] input[value="Infrastructure as code"]').check()
@@ -209,8 +209,10 @@ def main():
         fill_choices(page, {"ML1": "No"}); next_page(page)
         fill_choices(page, {"AW1": "Yes, several", "AW2": "Somewhat", "PR3": "Shared base plus additions", "SO1": "AWS documentation"}); next_page(page)
         fill_choices(page, {"AI1": "Daily", "AI3": "2"}); next_page(page)
-        fill_choices(page, {"E1": "No", "E3": "Yes"}); next_page(page)
+        fill_choices(page, {"E1": "No"}); next_page(page)
         page.wait_for_selector("text=Your participant code is")
+        page.click("#agree")
+        page.wait_for_selector("text=Your answers have been submitted")
         time.sleep(1)
         b.close()
 
