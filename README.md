@@ -50,6 +50,8 @@ The sample target is 60–100, and registration closes at `TARGET_N` (default 10
 
 After any later change to `Code.gs`, choose Deploy › Manage deployments › Edit › Version: New version. The URL stays the same.
 
+**Testing with your own address.** `amostofa@umass.edu`, set by the `TEST_EMAILS` property, can register any number of times. It skips the duplicate and quota rules, and every row it creates is labelled `test` in the Prescreen and Sessions flags. Other `.edu` addresses are accepted normally and labelled `academic_domain`. Before recruitment starts, set the Script Property `TEST_EMAILS` to `none`, and remove the rows labelled `test` (or filter them out in analysis).
+
 **Researcher actions.** Run these from the Apps Script editor by choosing the function and clicking Run:
 - `approveReview("P…")`: approves a flagged registration.
 - `markPaid("P…")`: records a payment.

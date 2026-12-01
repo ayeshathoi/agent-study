@@ -164,4 +164,25 @@ test("malformed requests", () => {
   assert.strictEqual(g.post({ action: "start", token: "" }).status, "invalid");
 });
 
+test("test address: unlimited registrations, .edu accepted, rows labelled test, no quota use", () => {
+  const g = load({ props: { TARGET_N: "10" } });
+  const T = Object.assign({}, GOOD, { PS11: "amostofa@umass.edu", PS6: ["IAM roles", "IAM Policy Relay"] });
+  for (let i = 0; i < 3; i++) {
+    const r = g.post({ action: "prescreen", answers: T, meta: { knowledgeSeconds: 2 } });
+    assert.strictEqual(r.status, "sent", JSON.stringify(r));   // flags that would hold a real registration are ignored
+    const s = g.post({ action: "start", token: tokenFrom(g.mail[g.mail.length - 1]) });
+    assert.strictEqual(g.post({ action: "submit", session: s.session, summary: {} }).status, "ok");
+  }
+  const pre = g.table(g.dataId, "Prescreen");
+  assert.ok(pre.every((r) => r.flags.split(",")[0] === "test" && r.domain_class === "academic"));
+  assert.ok(g.table(g.dataId, "Sessions").every((r) => r.flags.split(",").includes("test")));
+  assert.strictEqual(new Set(pre.map((r) => r.pid)).size, 3);
+  // a real .edu address is accepted normally and is not blocked by the test rows
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "lee@cs.umass.edu" }), meta: META }).status, "sent");
+  // with TEST_EMAILS cleared, the address is treated like anyone else's
+  g.props.TEST_EMAILS = "none";
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "amostofa@umass.edu" }), meta: META }).status, "sent");
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "amostofa@umass.edu" }), meta: META }).status, "sent");   // resend while pending
+});
+
 console.log(`\n${passed} backend tests passed`);

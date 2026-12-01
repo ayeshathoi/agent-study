@@ -33,6 +33,10 @@ var DEFAULTS = {
   CHECK_MX: 'true',
   FICTITIOUS_FEATURE: 'IAM Policy Relay',
   SCENARIOS_PER_PARTICIPANT: '4',
+  // Addresses that may register any number of times while the survey is being checked. They skip the duplicate
+  // and quota rules, and every row they create is labelled "test" so it can be removed before analysis.
+  // Clear this property (Script Properties: TEST_EMAILS = none) before recruitment starts.
+  TEST_EMAILS: 'amostofa@umass.edu',
   // Tier weights: high (ASI03 / LLM06) = 2, medium = 1. Override with a JSON object in the property SCENARIO_WEIGHTS.
   SCENARIO_WEIGHTS: '{"S1":2,"S2":2,"S4":2,"S8":2,"S10":2,"S14":2,"S3":1,"S5":1,"S9":1,"S13":1}',
 };
@@ -261,11 +265,14 @@ function handlePrescreen(body) {
   }
   record.domain_class = c.domainClass;
 
+  var testers = String(prop('TEST_EMAILS') || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
+  var isTest = testers.indexOf(normalizeEmail(a.PS11)) >= 0;
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     var csh = sheet(contactsBook(), 'Contacts');
     var all = rows(csh), key = hmacKey(normalizeEmail(a.PS11));
+    if (isTest) key = key + ':test:' + randomToken().slice(0, 8);   // every test registration is a new participant
     var existing = null, pids = {};
     all.forEach(function (r) { pids[r.pid] = true; if (r.email_key === key) existing = r; });
     if (existing) {
@@ -284,7 +291,9 @@ function handlePrescreen(body) {
     }
 
     // quota statistics over accepted registrations
-    var accepted = all.filter(function (r) { return ['pending', 'review', 'verified', 'submitted'].indexOf(r.status) >= 0; });
+    var accepted = all.filter(function (r) {   // test registrations do not count toward quotas
+      return ['pending', 'review', 'verified', 'submitted'].indexOf(r.status) >= 0 && String(r.flags).indexOf('test') < 0;
+    });
     var pre = {}; rows(sheet(data, 'Prescreen')).forEach(function (r) { if (r.pid) pre[r.pid] = r; });
     var stats = { total: accepted.length, byDomain: {}, industry: 0, agentExp: 0, policy3y: 0 };
     accepted.forEach(function (r) {
@@ -294,7 +303,7 @@ function handlePrescreen(body) {
       if (p.agent_exp === true || p.agent_exp === 'TRUE') stats.agentExp++;
       if (p.policy_3y === true || p.policy_3y === 'TRUE') stats.policy3y++;
     });
-    var q = quotaReason(stats, c.domain, c.domainClass, ev.agentExp, ev.policy3y, num('TARGET_N'));
+    var q = isTest ? null : quotaReason(stats, c.domain, c.domainClass, ev.agentExp, ev.policy3y, num('TARGET_N'));
     if (q) {
       record.status = q;
       append(sheet(data, 'Prescreen'), record);
@@ -302,11 +311,14 @@ function handlePrescreen(body) {
     }
 
     var flags = ev.flags.concat(c.flags);
+    if (isTest) flags.unshift('test');
     var lc = compactLocal(c.local);
-    if (lc && all.some(function (r) { return r.domain === c.domain && r.local_compact === lc; })) flags.push('possible_duplicate_person');
+    if (!isTest && lc && all.some(function (r) {
+      return r.domain === c.domain && r.local_compact === lc && String(r.flags).indexOf('test') < 0;
+    })) flags.push('possible_duplicate_person');
     if (c.domainClass === 'academic') flags.push('academic_domain');
     var reviewFlags = ['role_account', 'possible_duplicate_person', 'fictitious_feature', 'fast_knowledge', 'copy_paste_attempt'];
-    var needsReview = flags.some(function (f) { return reviewFlags.indexOf(f) >= 0; });
+    var needsReview = !isTest && flags.some(function (f) { return reviewFlags.indexOf(f) >= 0; });
     var pid = newPid(pids);
     append(csh, { pid: pid, email: a.PS11.trim(), email_key: key, domain: c.domain, domain_class: c.domainClass,
       local_compact: lc, status: needsReview ? 'review' : 'pending', flags: flags.join(','), sent_count: 0, created: new Date() });
@@ -497,6 +509,8 @@ function handleSubmit(body) {
   try {
     var summary = body.summary || {};
     var flags = [];
+    var pre = rows(sheet(dataBook(), 'Prescreen')).filter(function (r) { return r.pid === s.pid; })[0];
+    if (pre && String(pre.flags).split(',').indexOf('test') >= 0) flags.push('test');
     if ((summary.copyBlocked || 0) + (summary.pasteBlocked || 0) > 0) flags.push('copy_paste_attempt');
     if ((summary.awayMs || 0) > 60000) flags.push('away_over_60s');
     if ((summary.bulkInserts || 0) > 0) flags.push('bulk_text_insert');
