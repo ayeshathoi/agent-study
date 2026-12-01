@@ -187,8 +187,10 @@
   ];
 
   const DEBRIEF = `<p>Thank you for taking part. This study compares the cloud permissions developers grant to <b>AI agents</b> and to <b>regular code</b> doing the same job. We described it only as a study about "setting up permissions" so that knowing the comparison, or its focus on security, would not change your answers.</p>
-<p>Some scenarios included policies wider than the job needed; this was intentional. To check that answers came from participants rather than AI tools, the pages contained an invisible marker and recorded copy and paste attempts and time away from the page, as described on the consent page.</p>
-<p>If, now that you know the purpose, you would like your answers withdrawn, e-mail <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> with your participant code below. Withdrawal does not affect payment.</p>`;
+<p>Some scenarios included policies wider than the job needed; this was intentional. There were no right or wrong answers for you personally: broad permissions are common in practice, and the study aims to improve tools and defaults, not to evaluate individuals.</p>
+<p>To check that answers came from participants rather than AI tools, the pages contained an invisible marker and recorded copy and paste attempts and time away from the page, as described on the consent page.</p>
+<p>If, now that you know the purpose, you would like your answers withdrawn, e-mail <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> with your participant code within [30] days. Withdrawal does not affect payment. For questions about your rights as a participant, contact the UMass Amherst Human Research Protection Office at [contact].</p>
+<p>Please do not share the purpose of the study with others who may take part until [end date].</p>`;
 
   window.STUDY_CONTENT = { PRESCREEN, CONSENT, BACKGROUND, DEFINITION_TEXT, DEFINITION, SCENARIOS: S, POLICY_TEMPLATE, MM, POST, DEBRIEF, CANARY, CANARY_WORD,
   };

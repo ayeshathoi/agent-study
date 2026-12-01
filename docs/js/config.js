@@ -3,7 +3,7 @@ window.STUDY_CONFIG = {
   studyName: "Cloud Permissions Developer Study",
   // Deployed Google Apps Script web app URL (ends in /exec). See README, step 2.
   backendUrl: "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec",
-  contactEmail: "study-team@example.edu",
+  contactEmail: "amostofa@umass.edu",
   payment: "[amount]",
   irbSummary: "[IRB summary: protocol number, risks, data handling, contact for questions about your rights]",
   modelId: "[model ID]",
