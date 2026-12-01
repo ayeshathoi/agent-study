@@ -46,7 +46,8 @@
       Object.assign(answers, R.collect(app, list));
       timing[page.name] = T.pageSeconds();
       // Early end for clear ineligibility, without saying which answer caused it.
-      if (i === 0 && (answers.PS1 !== "Yes" || answers.PS4 === "Never" || !(answers.PS5 || []).includes("AWS"))) return submit();
+      // (Not in demo mode, where the study team checks the whole form with a test address.)
+      if (i === 0 && !T.api.demo && (answers.PS1 !== "Yes" || answers.PS4 === "Never" || !(answers.PS5 || []).includes("AWS"))) return submit();
       if (i < PAGES.length - 1) return show(i + 1);
       submit();
     };

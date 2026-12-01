@@ -251,6 +251,14 @@ function handlePrescreen(body) {
   for (var k in a) if (k !== 'PS11') copy[k] = a[k];   // the address never enters the DATA file
   record.answers_json = JSON.stringify(copy);
   var data = dataBook();
+  var testers = String(prop('TEST_EMAILS') || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
+  var isTest = !!a.PS11 && EMAIL_RE.test(String(a.PS11).trim()) && testers.indexOf(normalizeEmail(a.PS11)) >= 0;
+  var testNote = '';
+  if (!ev.eligible && isTest) {   // test addresses see why and continue, so the whole survey can be checked
+    testNote = ' [Test address: a real participant with these answers would be ineligible because of: ' + ev.reasons.join(', ') + '.]';
+    ev.flags.push('test_ineligible:' + ev.reasons.join('|'));
+    ev.eligible = true;
+  }
 
   if (!ev.eligible) {
     record.status = 'ineligible';
@@ -265,8 +273,6 @@ function handlePrescreen(body) {
   }
   record.domain_class = c.domainClass;
 
-  var testers = String(prop('TEST_EMAILS') || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
-  var isTest = testers.indexOf(normalizeEmail(a.PS11)) >= 0;
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -330,7 +336,7 @@ function handlePrescreen(body) {
     var token = issueToken(csh, csh.getLastRow(), 1);
     sendVerification(a.PS11.trim(), token);
     audit(pid, 'invited', '');
-    return { status: 'sent', message: PUBLIC.sent };
+    return { status: 'sent', message: PUBLIC.sent + testNote };
   } finally {
     lock.releaseLock();
   }

@@ -177,6 +177,11 @@ test("test address: unlimited registrations, .edu accepted, rows labelled test, 
   assert.ok(pre.every((r) => r.flags.split(",")[0] === "test" && r.domain_class === "academic"));
   assert.ok(g.table(g.dataId, "Sessions").every((r) => r.flags.split(",").includes("test")));
   assert.strictEqual(new Set(pre.map((r) => r.pid)).size, 3);
+  // an ineligible answer set from the test address is explained and continues; from anyone else it is refused
+  const bad = Object.assign({}, T, { PS7: "s3:ReadObject", PS2: "Other" });
+  const rt = g.post({ action: "prescreen", answers: bad, meta: META });
+  assert.strictEqual(rt.status, "sent"); assert.ok(/knowledge_ps7/.test(rt.message) && /country/.test(rt.message), rt.message);
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, bad, { PS11: "kim@cs.umass.edu" }), meta: META }).status, "ineligible");
   // a real .edu address is accepted normally and is not blocked by the test rows
   assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "lee@cs.umass.edu" }), meta: META }).status, "sent");
   // with TEST_EMAILS cleared, the address is treated like anyone else's
