@@ -17,7 +17,7 @@
 // ------------------------------------------------------------------ settings (Script Properties override these)
 var DEFAULTS = {
   STUDY_NAME: 'Cloud Permissions Developer Study',
-  SITE_URL: 'https://ayeshathoi.github.io/agent-study/',   // folder that contains survey.html
+  SITE_URL: 'https://ayeshathoi.github.io/agent-study/docs/',   // folder that contains survey.html (Pages publishes the repository root)
   CONTACT_EMAIL: 'amostofa@umass.edu',
   // Spreadsheets in the study's UMass Google Drive folder "Agent Study — Folder"
   DATA_SPREADSHEET_ID: '1cGvrqZVkc6NEHgIEV22g7dPOJqsOAn-T-MePbig1OVc',
