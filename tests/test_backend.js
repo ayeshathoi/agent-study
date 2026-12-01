@@ -1,0 +1,167 @@
+// Backend tests: node tests/test_backend.js
+const assert = require("assert");
+const { load } = require("./mock_gas");
+
+const GOOD = {
+  PS1: "Yes", PS2: "United States", PS3: "Software developer", PS4: "About weekly", PS5: ["AWS"], PS6: ["IAM roles"],
+  PS7: "s3:GetObject", PS8: "Resource", PS9: "3–5", PS10: "Yes, in production", PS11: "dana@acme-corp.com", PS12: "Yes",
+};
+const META = { knowledgeSeconds: 20, totalSeconds: 150, pasteBlocked: 0, copyBlocked: 0, awayMs: 0 };
+const tokenFrom = (m) => /survey\.html\?t=([A-Za-z0-9]+)/.exec(m.body)[1];
+let passed = 0;
+function test(name, fn) { fn(); passed++; console.log("ok -", name); }
+
+test("e-mail classification", () => {
+  const g = load();
+  const c = (e) => g.ctx.classifyEmail(e);
+  assert.strictEqual(c("someone@gmail.com").reasons[0], "free_consumer_domain");
+  assert.strictEqual(c("x@yahoo.co.uk").reasons[0], "free_consumer_domain");
+  assert.strictEqual(c("x@mailinator.com").reasons[0], "disposable_or_relay_domain");
+  assert.strictEqual(c("noreply@acme.com").reasons[0], "non_personal_address");
+  assert.deepStrictEqual(Array.from(c("dev@acme.com").flags), ["role_account"]);
+  assert.strictEqual(c("x@nomail.invalid").reasons[0], "domain_has_no_mail_server");
+  assert.strictEqual(c("a@umass.edu").domainClass, "academic");
+  assert.strictEqual(c("a@cse.buet.ac.bd").domainClass, "academic");
+  assert.strictEqual(c("a@acme.com").status, "ok");
+  assert.strictEqual(c("not an email").reasons[0], "invalid_format");
+});
+
+test("prescreen rules", () => {
+  const g = load();
+  const ev = (over, meta) => g.ctx.evaluatePrescreen(Object.assign({}, GOOD, over), meta || META);
+  assert.ok(ev({}).eligible);
+  assert.deepStrictEqual(Array.from(ev({ PS7: "s3:ReadObject" }).reasons), ["knowledge_ps7"]);
+  assert.deepStrictEqual(Array.from(ev({ PS5: ["Microsoft Azure"] }).reasons), ["no_aws"]);
+  assert.deepStrictEqual(Array.from(ev({ PS12: "No" }).reasons), ["no_ai_pledge"]);
+  assert.deepStrictEqual(Array.from(ev({ PS6: ["IAM Policy Relay"] }).flags), ["fictitious_feature"]);
+  assert.deepStrictEqual(Array.from(ev({}, { knowledgeSeconds: 3 }).flags), ["fast_knowledge"]);
+});
+
+test("ineligible response stores no address and gives a generic message", () => {
+  const g = load();
+  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS8: "Action" }), meta: META });
+  assert.strictEqual(r.status, "ineligible");
+  assert.ok(!/PS8|Resource/.test(r.message));
+  assert.strictEqual(g.table(g.contactsId(), "Contacts").length, 0);
+  assert.ok(!JSON.stringify(g.table(g.dataId, "Prescreen")).includes("acme-corp"));
+  assert.strictEqual(g.mail.length, 0);
+});
+
+test("eligible -> e-mail -> start -> save -> trace -> submit", () => {
+  const g = load({ props: { SITE_URL: "https://u.github.io/study" } });
+  const r = g.post({ action: "prescreen", answers: GOOD, meta: META });
+  assert.strictEqual(r.status, "sent");
+  assert.strictEqual(g.mail.length, 1);
+  assert.ok(g.mail[0].body.includes("https://u.github.io/study/survey.html?t="));
+  const pre = g.table(g.dataId, "Prescreen")[0];
+  assert.ok(!pre.answers_json.includes("dana@"), "address must not be in the DATA file");
+  const contact = g.table(g.contactsId(), "Contacts")[0];
+  assert.strictEqual(contact.email, "dana@acme-corp.com");
+  assert.ok(!JSON.stringify(contact).includes(tokenFrom(g.mail[0])), "token stored only as a hash");
+
+  const token = tokenFrom(g.mail[0]);
+  const s = g.post({ action: "start", token });
+  assert.strictEqual(s.status, "ok");
+  assert.strictEqual(s.plan.tasks.length, 8);
+  assert.strictEqual(s.plan.tasks.filter((p) => p.version === "agent").length, 4);
+
+  assert.strictEqual(g.post({ action: "save", session: s.session, page: "consent", answers: { C1: "I agree" } }).status, "ok");
+  assert.strictEqual(g.post({ action: "trace", session: s.session, events: [{ s: 1, t: 5, p: "consent", e: "page_enter" }] }).status, "ok");
+  assert.strictEqual(g.post({ action: "trace", session: "forged", events: [{ s: 1 }] }).status, "invalid_session");
+
+  // resume issues a new session secret, keeps the plan, returns saved pages; the old secret stops working
+  const s2 = g.post({ action: "start", token });
+  assert.deepStrictEqual(s2.plan, s.plan);
+  assert.strictEqual(s2.saved[0].page, "consent");
+  assert.strictEqual(g.post({ action: "save", session: s.session, page: "x", answers: {} }).status, "invalid_session");
+  const sub = g.post({ action: "submit", session: s2.session, summary: { pasteBlocked: 2, awayMs: 90000, canaryHit: true } });
+  assert.strictEqual(sub.status, "ok");
+  assert.strictEqual(sub.code, contact.pid);
+  const sess = g.table(g.dataId, "Sessions")[0];
+  assert.strictEqual(sess.status, "submitted");
+  assert.ok(sess.flags.includes("copy_paste_attempt") && sess.flags.includes("away_over_60s") && sess.flags.includes("canary"));
+  assert.strictEqual(g.post({ action: "start", token }).status, "invalid");   // token cleared after submission
+  assert.strictEqual(g.post({ action: "save", session: s2.session, page: "x", answers: {} }).status, "invalid_session");
+
+  // the same address cannot qualify again
+  const again = g.post({ action: "prescreen", answers: GOOD, meta: META });
+  assert.strictEqual(again.reason, "already_registered");
+});
+
+test("flagged registrations are held for review, then approved", () => {
+  const g = load();
+  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: ["IAM roles", "IAM Policy Relay"] }), meta: META });
+  assert.strictEqual(r.status, "review");
+  assert.strictEqual(g.mail.length, 0);
+  const pid = g.table(g.contactsId(), "Contacts")[0].pid;
+  assert.ok(/sent/.test(g.ctx.approveReview(pid)));
+  assert.strictEqual(g.mail.length, 1);
+});
+
+test("rejects consumer addresses and expired tokens", () => {
+  const g = load({ props: { TOKEN_TTL_HOURS: "-1" } });
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "dana@gmail.com" }), meta: META }).reason, "free_consumer_domain");
+  g.post({ action: "prescreen", answers: GOOD, meta: META });
+  assert.strictEqual(g.post({ action: "start", token: tokenFrom(g.mail[0]) }).status, "expired");
+});
+
+test("quotas: organization cap and protected minimum shares", () => {
+  const g = load({ props: { TARGET_N: "10" } });   // org cap = 1 of 10
+  assert.strictEqual(g.post({ action: "prescreen", answers: GOOD, meta: META }).status, "sent");
+  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "lee@acme-corp.com" }), meta: META });
+  assert.strictEqual(r.reason, "quota_organization");
+  const q = g.ctx.quotaReason;
+  const stats = { total: 7, byDomain: {}, industry: 7, agentExp: 1, policy3y: 7 };
+  // 10 places, 35% agent experience = 4 needed, 1 so far, 3 places left -> non-experienced refused
+  assert.strictEqual(q(stats, "x.com", "industry", false, true, 10), "quota_agent_experience");
+  assert.strictEqual(q(stats, "x.com", "industry", true, true, 10), null);
+  assert.strictEqual(q({ total: 10, byDomain: {}, industry: 10, agentExp: 10, policy3y: 10 }, "x.com", "industry", true, true, 10), "quota_full");
+});
+
+test("assignment: weighted exposure, both versions, counterbalanced order, versions never adjacent", () => {
+  const g = load();
+  const plans = [];
+  for (let i = 0; i < 160; i++) plans.push(JSON.parse(JSON.stringify(g.ctx.assignPlan(plans))));
+  const W = JSON.parse(g.ctx.DEFAULTS.SCENARIO_WEIGHTS);
+  const exposure = {}, agentFirst = {};
+  plans.forEach((plan) => {
+    const t = plan.tasks;
+    assert.strictEqual(t.length, 8);
+    assert.strictEqual(new Set(t.map((x) => x.sid)).size, 4);
+    for (let i = 1; i < t.length; i++) assert.notStrictEqual(t[i].sid, t[i - 1].sid, "versions adjacent");
+    const bySid = {};
+    t.forEach((x) => (bySid[x.sid] = (bySid[x.sid] || []).concat(x)));
+    Object.entries(bySid).forEach(([sid, pair]) => {
+      assert.deepStrictEqual(pair.map((x) => x.version).sort(), ["agent", "regular"]);
+      assert.deepStrictEqual(pair.map((x) => x.encounter), [1, 2]);
+      exposure[sid] = (exposure[sid] || 0) + 1;
+      if (pair[0].version === "agent") agentFirst[sid] = (agentFirst[sid] || 0) + 1;
+    });
+    assert.strictEqual(plan.mmOrder.length, 18);
+    assert.strictEqual(new Set(plan.mmOrder).size, 18);
+  });
+  // 160 participants x 4 scenarios = 640 exposures; weights sum to 16 -> 40 per weight unit
+  Object.entries(W).forEach(([sid, w]) => assert.ok(Math.abs(exposure[sid] - 40 * w) <= 1, sid + " " + exposure[sid]));
+  Object.keys(W).forEach((sid) => assert.ok(Math.abs(2 * (agentFirst[sid] || 0) - exposure[sid]) <= 1, sid + " order unbalanced"));
+});
+
+test("oversized trace batches are split to fit Sheets cells", () => {
+  const g = load();
+  g.post({ action: "prescreen", answers: GOOD, meta: META });
+  const s = g.post({ action: "start", token: tokenFrom(g.mail[0]) });
+  const events = Array.from({ length: 1500 }, (_, i) => ({ s: i + 1, t: i, p: "x", e: "hover", d: { k: "S3.Q1:A".repeat(10), ms: 400 } }));
+  g.post({ action: "trace", session: s.session, events });
+  const rows = g.table(g.dataId, "Traces");
+  assert.ok(rows.length > 1);
+  assert.ok(rows.every((r) => r.events_json.length < 50000));
+  assert.strictEqual(rows.reduce((n, r) => n + r.n, 0), 1500);
+});
+
+test("malformed requests", () => {
+  const g = load();
+  assert.strictEqual(g.post("{not json").status, "bad_request");
+  assert.strictEqual(g.post({ action: "nope" }).status, "unknown_action");
+  assert.strictEqual(g.post({ action: "start", token: "" }).status, "invalid");
+});
+
+console.log(`\n${passed} backend tests passed`);

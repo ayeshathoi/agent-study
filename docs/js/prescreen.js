@@ -1,0 +1,82 @@
+// Eligibility questionnaire (PS1–PS12) and registration.
+(function () {
+  const CFG = window.STUDY_CONFIG, C = window.STUDY_CONTENT, T = window.TRACE, R = window.RENDER;
+  const app = document.getElementById("app");
+  const items = Object.fromEntries(C.PRESCREEN.map((i) => [i.id, i]));
+  const PAGES = [
+    { name: "ps_about", ids: ["PS1", "PS2", "PS3", "PS4", "PS5", "PS6"] },
+    { name: "ps_knowledge", ids: ["PS7", "PS8"] },
+    { name: "ps_experience", ids: ["PS9", "PS10", "PS11", "PS12"] },
+  ];
+  const answers = {}, timing = {};
+  let started = null;
+
+  function progress(i) { document.getElementById("bar").style.width = Math.round((i / (PAGES.length + 1)) * 100) + "%"; }
+
+  function isPhone() { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700; }
+
+  function intro() {
+    T.setPage("ps_intro");
+    progress(0);
+    if (CFG.requireDesktop && isPhone()) {
+      T.log("device_blocked");
+      app.innerHTML = `<div class="card"><h1>Please use a computer</h1><p>This study shows code and policy text that needs a larger screen and a keyboard. Please open this page on a laptop or desktop computer.</p></div>`;
+      return;
+    }
+    app.innerHTML = `<div class="card">
+      <h1>Who can take part?</h1>
+      <p>We are recruiting developers and engineers who set up cloud permissions for a study on how they make these decisions. These questions take about 3 minutes and decide whether you are eligible. Eligible participants receive a link to a ${CFG.minutes}-minute online survey that pays ${R.esc(CFG.payment)}.</p>
+      <p class="rules">Please answer from your own knowledge. Copying and pasting are disabled, and this form records how long each page takes and whether you leave it. It does not record which keys you press or anything outside this page.</p>
+      <div class="actions"><button id="go">Start</button></div></div>`;
+    document.getElementById("go").onclick = () => { started = T.now(); show(0); };
+  }
+
+  function show(i) {
+    const page = PAGES[i];
+    T.setPage(page.name);
+    progress(i + 1);
+    const list = page.ids.map((id) => items[id]);
+    app.innerHTML = `<div class="card">${page.name === "ps_knowledge" ? "<p class='muted'>Two short questions about AWS.</p>" : ""}
+      ${list.map(R.itemHTML).join("")}
+      <div class="actions"><button id="next">${i === PAGES.length - 1 ? "Submit" : "Next"}</button></div></div>`;
+    R.wire(app, list);
+    window.scrollTo(0, 0);
+    document.getElementById("next").onclick = () => {
+      if (!R.validate(app, list)) return;
+      Object.assign(answers, R.collect(app, list));
+      timing[page.name] = T.pageSeconds();
+      // Early end for clear ineligibility, without saying which answer caused it.
+      if (i === 0 && (answers.PS1 !== "Yes" || answers.PS4 === "Never" || !(answers.PS5 || []).includes("AWS"))) return submit();
+      if (i < PAGES.length - 1) return show(i + 1);
+      submit();
+    };
+  }
+
+  async function submit() {
+    const btn = document.getElementById("next");
+    if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+    T.setPage("ps_submit");
+    T.flush();   // no session yet: events are kept locally and sent with the registration
+    const s = T.summary;
+    const meta = {
+      totalSeconds: started === null ? null : Math.round((T.now() - started) / 1000),
+      knowledgeSeconds: timing.ps_knowledge === undefined ? undefined : Math.round(timing.ps_knowledge),
+      pageSeconds: timing, pasteBlocked: s.pasteBlocked, copyBlocked: s.copyBlocked, dropBlocked: s.dropBlocked,
+      awayMs: s.awayMs, awayCount: s.awayCount, bulkInserts: s.bulkInserts, foreignNodes: s.foreignNodes,
+      ua: navigator.userAgent.slice(0, 200), screen: [screen.width, screen.height], tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      events: (T.pre || []).slice(-600),
+    };
+    let res;
+    try { res = await T.api.call("prescreen", { answers, meta }); }
+    catch (e) { res = { status: "error", message: "We could not reach the study server. Please check your connection and try again." }; }
+    T.log("prescreen_result", { status: res.status, reason: res.reason || "" });
+    progress(PAGES.length + 1);
+    const retry = res.status === "error" || ["invalid_format", "free_consumer_domain", "disposable_or_relay_domain",
+      "non_personal_address", "domain_has_no_mail_server"].includes(res.reason);
+    app.innerHTML = `<div class="card"><h1>${res.status === "sent" ? "Check your e-mail" : "Thank you"}</h1>
+      <p>${R.esc(res.message || "")}</p>${retry ? `<div class="actions"><button id="back">Change e-mail address</button></div>` : ""}</div>`;
+    if (retry) document.getElementById("back").onclick = () => show(PAGES.length - 1);
+  }
+
+  intro();
+})();
