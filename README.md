@@ -1,4 +1,4 @@
-# Cloud Permissions Developer Study: survey website
+# Cloud Permissions Developer Study
 
 The prescreener and the main survey run as a static site on **GitHub Pages**. A **Google Apps Script** web app stores the data in Google Sheets and sends the verification e-mails. GitHub only serves the pages: no responses, traces or addresses are ever stored in the repository.
 
