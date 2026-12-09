@@ -41,7 +41,7 @@ The sample target is 60–100, and registration closes at `TARGET_N` (default 10
 ## Deploying
 
 **Already done:**
-- **Site:** published from this repository on GitHub Pages (branch `main`, repository root). The survey is at `https://ayeshathoi.github.io/agent-study/`, which redirects to `docs/`. If Pages is ever switched to the `/docs` folder, change `SITE_URL` in `Code.gs` to drop `docs/`.
+- **Site:** published from this repository on GitHub Pages (branch `main`, repository root). The survey is at `https://ayeshathoi.github.io/dev-study/`, which redirects to `docs/`. If Pages is ever switched to the `/docs` folder, change `SITE_URL` in `Code.gs` to drop `docs/`.
 - **Spreadsheets:** created in the UMass Google Drive folder **"Agent Study — Folder"**, and their IDs are set in `backend/Code.gs`.
   - `Agent Study — DATA`: tabs Prescreen, Sessions, Answers, Traces and Audit.
   - `Agent Study — CONTACTS (restricted)`: e-mail addresses only. Share it only with whoever handles payment.
