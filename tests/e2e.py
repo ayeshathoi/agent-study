@@ -83,13 +83,13 @@ def main():
         # ---------------- prescreener
         page.goto(BASE + "/")
         page.click("#go")
-        answer_visible(page, {"PS1": "Yes", "PS2": "United States", "PS4": "About weekly", "PS5": "AWS", "PS6": "IAM roles"})
+        answer_visible(page, {"PS1": "Yes", "PS4": "About weekly", "PS5": "AWS"})
+        page.locator('[data-item="PS5"] input[value="Google Cloud"]').check()
         page.click("#next")
-        pick_radio(page, "PS7", "s3:GetObject")
-        pick_radio(page, "PS8", "Resource")
-        time.sleep(8.5)  # above the minimum time for the knowledge page
-        page.click("#next")
-        answer_visible(page, {"PS9": "3–5", "PS10": "Yes, in production", "PS11": "dana@acme-corp.com", "PS12": "Yes"})
+        # PS5a offers only the platforms selected in PS5
+        offered = page.eval_on_selector_all('[data-item="PS5a"] input', "els => els.map(e => e.value)")
+        assert offered == ["AWS", "Google Cloud"], offered
+        answer_visible(page, {"PS5a": "AWS", "PS6": "dana@acme-corp.com", "PS7": "Yes"})
         page.screenshot(path=f"{SHOTS}/shot_prescreen.png", full_page=True)
         page.click("#next")
         page.wait_for_selector("text=Check your e-mail")

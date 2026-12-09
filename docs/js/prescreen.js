@@ -1,12 +1,11 @@
-// Eligibility questionnaire (PS1–PS12) and registration.
+// Eligibility questionnaire (PS1, PS3, PS4, PS5, PS5a, PS6, PS7) and registration.
 (function () {
   const CFG = window.STUDY_CONFIG, C = window.STUDY_CONTENT, T = window.TRACE, R = window.RENDER;
   const app = document.getElementById("app");
   const items = Object.fromEntries(C.PRESCREEN.map((i) => [i.id, i]));
   const PAGES = [
-    { name: "ps_about", ids: ["PS1", "PS2", "PS3", "PS4", "PS5", "PS6"] },
-    { name: "ps_knowledge", ids: ["PS7", "PS8"] },
-    { name: "ps_experience", ids: ["PS9", "PS10", "PS11", "PS12"] },
+    { name: "ps_about", ids: ["PS1", "PS3", "PS4", "PS5"] },
+    { name: "ps_register", ids: ["PS5a", "PS6", "PS7"] },
   ];
   const answers = {}, timing = {};
   let started = null;
@@ -26,7 +25,7 @@
     app.innerHTML = `<div class="card">
       <h1>Who can take part?</h1>
       <p>Researchers at the University of Massachusetts Amherst are studying how developers set up permissions for cloud applications. These questions take about 3 minutes and decide whether you are eligible. Eligible participants receive a link to a ${CFG.minutes}-minute online survey that pays ${R.esc(CFG.payment)}.</p>
-      <p>The questions ask about your role, your experience with cloud permissions and AWS, and include two short AWS questions. If you are eligible, you will be asked for your work or institutional e-mail address so that we can send you a personal survey link. Your address is stored separately from your answers, used only for this study and payment, and deleted after payment.</p>
+      <p>The questions ask about your role, your experience with cloud permissions and the cloud platforms you use. If you are eligible, you will be asked for your work or institutional e-mail address so that we can send you a personal survey link. Your address is stored separately from your answers, used only for this study and payment, and deleted after payment.</p>
       <p class="rules">Please answer from your own knowledge. Copying and pasting are disabled, and this form records how long each page takes and whether you leave it. It does not record which keys you press or anything outside this page. Answers of people who are not eligible are deleted after 30 days.</p>
       <p>Taking part is voluntary, and you may stop at any time by closing this page. Questions: ${R.esc(CFG.contactEmail)}. Continuing indicates that you agree to answer the screening questions.</p>
       <div class="actions"><button id="go">Start</button></div></div>`;
@@ -37,8 +36,10 @@
     const page = PAGES[i];
     T.setPage(page.name);
     progress(i + 1);
-    const list = page.ids.map((id) => items[id]);
-    app.innerHTML = `<div class="card">${page.name === "ps_knowledge" ? "<p class='muted'>Two short questions about AWS.</p>" : ""}
+    // PS5a offers only the supported platforms the respondent selected in PS5.
+    const list = page.ids.map((id) => id === "PS5a"
+      ? Object.assign({}, items[id], { options: (() => { const o = C.PLATFORMS.filter((p) => (answers.PS5 || []).includes(p)); return o.length ? o : C.PLATFORMS; })() }) : items[id]);
+    app.innerHTML = `<div class="card">
       ${list.map(R.itemHTML).join("")}
       <div class="actions"><button id="next">${i === PAGES.length - 1 ? "Submit" : "Next"}</button></div></div>`;
     R.wire(app, list);
@@ -49,7 +50,7 @@
       timing[page.name] = T.pageSeconds();
       // Early end for clear ineligibility, without saying which answer caused it.
       // (Not in demo mode, where the study team checks the whole form with a test address.)
-      if (i === 0 && !T.api.demo && (answers.PS1 !== "Yes" || answers.PS4 === "Never" || !(answers.PS5 || []).includes("AWS"))) return submit();
+      if (i === 0 && !T.api.demo && (answers.PS1 !== "Yes" || answers.PS4 === "Never" || !C.PLATFORMS.some((p) => (answers.PS5 || []).includes(p)))) return submit();
       if (i < PAGES.length - 1) return show(i + 1);
       submit();
     };
@@ -63,7 +64,6 @@
     const s = T.summary;
     const meta = {
       totalSeconds: started === null ? null : Math.round((T.now() - started) / 1000),
-      knowledgeSeconds: timing.ps_knowledge === undefined ? undefined : Math.round(timing.ps_knowledge),
       pageSeconds: timing, pasteBlocked: s.pasteBlocked, copyBlocked: s.copyBlocked, dropBlocked: s.dropBlocked,
       awayMs: s.awayMs, awayCount: s.awayCount, bulkInserts: s.bulkInserts, foreignNodes: s.foreignNodes,
       ua: navigator.userAgent.slice(0, 200), screen: [screen.width, screen.height], tz: Intl.DateTimeFormat().resolvedOptions().timeZone,

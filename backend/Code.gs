@@ -33,11 +33,11 @@ var DEFAULTS = {
   MAX_SENDS_PER_ADDRESS: '3',
   ORG_CAP_SHARE: '0.10',          // at most 10% from one organization domain
   INDUSTRY_MIN_SHARE: '0.70',     // at least 70% non-academic domains
-  AGENT_EXP_MIN_SHARE: '0.35',    // at least 35% with agent experience (PS10)
-  POLICY3Y_MIN_SHARE: '0.40',     // at least 40% with 3+ years of policy experience (PS9)
-  MIN_KNOWLEDGE_SECONDS: '8',     // PS7+PS8 page faster than this -> flag
+  AGENT_EXP_MIN_SHARE: '0',       // agent-experience quota (not used: the item was removed from the prescreener)
+  POLICY3Y_MIN_SHARE: '0',        // experience quota (not used: the item was removed from the prescreener)
   CHECK_MX: 'true',
-  FICTITIOUS_FEATURE: 'IAM Policy Relay',
+  // Platforms for which the survey exists (PS5, PS5a).
+  PLATFORMS: 'AWS|Microsoft Azure|Google Cloud|Oracle Cloud (OCI)',
   SCENARIOS_PER_PARTICIPANT: '4',
   // Addresses that may register any number of times while the survey is being checked. They skip the duplicate
   // and quota rules, and every row they create is labelled "test" so it can be removed before analysis.
@@ -68,7 +68,7 @@ var EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9
 
 var HEADERS = {
   Prescreen: ['ts', 'pid', 'eligible', 'status', 'reasons', 'flags', 'domain_class', 'agent_exp', 'policy_3y', 'seconds_total',
-              'seconds_knowledge', 'answers_json', 'meta_json'],
+              'seconds_knowledge', 'answers_json', 'meta_json', 'platform'],
   Sessions: ['pid', 'session_hash', 'status', 'plan_json', 'started', 'last_seen', 'submitted', 'pages_saved', 'summary_json', 'flags',
              'decision', 'decision_hash', 'decided'],
   Answers: ['ts', 'pid', 'page', 'answers_json', 'meta_json'],
@@ -211,27 +211,21 @@ function classifyEmail(email) {
   return { status: reasons.length ? 'reject' : 'ok', reasons: reasons, flags: flags, local: local, domain: domain, domainClass: domainClass };
 }
 
-// ------------------------------------------------------------------ prescreener rules (PS1–PS12)
+// ------------------------------------------------------------------ prescreener rules (PS1, PS3, PS4, PS5, PS5a, PS6, PS7)
 function has(a, v) { return Array.isArray(a) && a.indexOf(v) >= 0; }
+function platforms() { return prop('PLATFORMS').split('|'); }
 function evaluatePrescreen(a, meta) {
-  var reasons = [], flags = [];
+  var reasons = [], flags = [], P = platforms();
   if (a.PS1 !== 'Yes') reasons.push('age');
-  if (!a.PS2 || a.PS2 === 'Other') reasons.push('country');
   if (!a.PS4 || a.PS4 === 'Never') reasons.push('no_policy_work');
-  if (!has(a.PS5, 'AWS')) reasons.push('no_aws');
-  if (a.PS7 !== 's3:GetObject') reasons.push('knowledge_ps7');
-  if (a.PS8 !== 'Resource') reasons.push('knowledge_ps8');
-  if (a.PS12 !== 'Yes') reasons.push('no_ai_pledge');
-  if (has(a.PS6, prop('FICTITIOUS_FEATURE'))) flags.push('fictitious_feature');
+  if (!P.some(function (x) { return has(a.PS5, x); })) reasons.push('no_supported_platform');
+  else if (P.indexOf(a.PS5a) < 0 || !has(a.PS5, a.PS5a)) reasons.push('platform_choice');
+  if (a.PS7 !== 'Yes') reasons.push('no_ai_pledge');
   meta = meta || {};
-  if (meta.knowledgeSeconds !== undefined && meta.knowledgeSeconds < num('MIN_KNOWLEDGE_SECONDS')) flags.push('fast_knowledge');
   if ((meta.pasteBlocked || 0) + (meta.copyBlocked || 0) > 0) flags.push('copy_paste_attempt');
   if ((meta.awayMs || 0) > 30000) flags.push('left_page_30s');
-  return {
-    eligible: reasons.length === 0, reasons: reasons, flags: flags,
-    agentExp: a.PS10 === 'Yes, in production' || a.PS10 === 'Yes, in a prototype or project',
-    policy3y: ['3–5', '6–10', 'More than 10'].indexOf(a.PS9) >= 0,
-  };
+  if (a.PS3 === 'Intern' || a.PS3 === 'Student') flags.push('student_or_intern');
+  return { eligible: reasons.length === 0, reasons: reasons, flags: flags, agentExp: false, policy3y: false };
 }
 
 /** Returns a quota reason or null. `stats` = counts over accepted registrations. */
@@ -266,15 +260,15 @@ function handlePrescreen(body) {
   var a = body.answers || {}, meta = body.meta || {};
   var ev = evaluatePrescreen(a, meta);
   var record = { ts: new Date(), pid: '', eligible: ev.eligible, status: '', reasons: ev.reasons.join(','),
-    flags: ev.flags.join(','), domain_class: '', agent_exp: ev.agentExp, policy_3y: ev.policy3y,
+    flags: ev.flags.join(','), domain_class: '', agent_exp: '', policy_3y: '', platform: a.PS5a || '',
     seconds_total: meta.totalSeconds || '', seconds_knowledge: meta.knowledgeSeconds || '',
     answers_json: '', meta_json: JSON.stringify(meta).slice(0, 45000) };
   var copy = {};
-  for (var k in a) if (k !== 'PS11') copy[k] = a[k];   // the address never enters the DATA file
+  for (var k in a) if (k !== 'PS6') copy[k] = a[k];   // the address never enters the DATA file
   record.answers_json = JSON.stringify(copy);
   var data = dataBook();
   var testers = String(prop('TEST_EMAILS') || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
-  var isTest = !!a.PS11 && EMAIL_RE.test(String(a.PS11).trim()) && testers.indexOf(normalizeEmail(a.PS11)) >= 0;
+  var isTest = !!a.PS6 && EMAIL_RE.test(String(a.PS6).trim()) && testers.indexOf(normalizeEmail(a.PS6)) >= 0;
   var testNote = '';
   if (!ev.eligible && isTest) {   // test addresses see why and continue, so the whole survey can be checked
     testNote = ' [Test address: a real participant with these answers would be ineligible because of: ' + ev.reasons.join(', ') + '.]';
@@ -287,7 +281,7 @@ function handlePrescreen(body) {
     append(sheet(data, 'Prescreen'), record);
     return { status: 'ineligible', message: PUBLIC.ineligible };
   }
-  var c = classifyEmail(a.PS11);
+  var c = classifyEmail(a.PS6);
   if (c.status === 'reject') {
     record.status = 'email_' + c.reasons[0];
     append(sheet(data, 'Prescreen'), record);
@@ -299,7 +293,7 @@ function handlePrescreen(body) {
   lock.waitLock(20000);
   try {
     var csh = sheet(contactsBook(), 'Contacts');
-    var all = rows(csh), key = hmacKey(normalizeEmail(a.PS11));
+    var all = rows(csh), key = hmacKey(normalizeEmail(a.PS6));
     if (isTest) key = key + ':test:' + randomToken().slice(0, 8);   // every test registration is a new participant
     var existing = null, pids = {};
     all.forEach(function (r) { pids[r.pid] = true; if (r.email_key === key) existing = r; });
@@ -313,7 +307,7 @@ function handlePrescreen(body) {
       if (Number(existing.sent_count) >= num('MAX_SENDS_PER_ADDRESS'))
         return { status: 'reject', reason: 'too_many_attempts', message: PUBLIC.too_many_attempts };
       var t = issueToken(csh, existing._row, Number(existing.sent_count) + 1);
-      sendVerification(a.PS11.trim(), t);
+      sendVerification(a.PS6.trim(), t);
       audit(existing.pid, 'resend', '');
       return { status: 'sent', message: PUBLIC.sent };
     }
@@ -348,7 +342,7 @@ function handlePrescreen(body) {
     var reviewFlags = ['role_account', 'possible_duplicate_person', 'fictitious_feature', 'fast_knowledge', 'copy_paste_attempt'];
     var needsReview = !isTest && flags.some(function (f) { return reviewFlags.indexOf(f) >= 0; });
     var pid = newPid(pids);
-    append(csh, { pid: pid, email: a.PS11.trim(), email_key: key, domain: c.domain, domain_class: c.domainClass,
+    append(csh, { pid: pid, email: a.PS6.trim(), email_key: key, domain: c.domain, domain_class: c.domainClass,
       local_compact: lc, status: needsReview ? 'review' : 'pending', flags: flags.join(','), sent_count: 0, created: new Date() });
     record.pid = pid;
     record.flags = flags.join(',');
@@ -356,7 +350,7 @@ function handlePrescreen(body) {
     append(sheet(data, 'Prescreen'), record);
     if (needsReview) { audit(pid, 'review', flags.join(',')); return { status: 'review', message: PUBLIC.review }; }
     var token = issueToken(csh, csh.getLastRow(), 1);
-    sendVerification(a.PS11.trim(), token);
+    sendVerification(a.PS6.trim(), token);
     audit(pid, 'invited', '');
     return { status: 'sent', message: PUBLIC.sent + testNote };
   } finally {
@@ -494,6 +488,8 @@ function handleStart(body) {
     }
     var plans = all.map(function (r) { try { return JSON.parse(r.plan_json); } catch (e) { return []; } });
     var plan = assignPlan(plans);
+    var pre0 = rows(sheet(dataBook(), 'Prescreen')).filter(function (r) { return r.pid === c.pid; })[0];
+    plan.platform = (pre0 && pre0.platform) || 'AWS';   // survey version (tasks for other platforms: to be added)
     append(ssh, { pid: c.pid, session_hash: sha256(session), status: 'started', plan_json: JSON.stringify(plan),
       started: new Date(), last_seen: new Date(), pages_saved: 0 });
     setCells(csh, c._row, { status: 'verified', verified: new Date() });

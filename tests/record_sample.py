@@ -145,14 +145,9 @@ def main():
         page = b.new_page(viewport={"width": 1366, "height": 900})
         page.goto(BASE + "/")
         page.click("#go")
-        fill_choices(page, {"PS1": "Yes", "PS2": "United States", "PS3": "DevOps or platform engineer", "PS4": "About weekly",
-                            "PS5": "AWS", "PS6": "IAM roles"})
-        page.locator('[data-item="PS6"] input[value="Permission boundaries"]').check()
+        fill_choices(page, {"PS1": "Yes", "PS3": "DevOps or platform engineer", "PS4": "About weekly", "PS5": "AWS"})
         page.click("#next")
-        time.sleep(4); page.locator('[data-item="PS7"] input[value="s3:GetObject"]').check()
-        time.sleep(5); page.locator('[data-item="PS8"] input[value="Resource"]').check()
-        page.click("#next")
-        fill_choices(page, {"PS9": "3–5", "PS10": "Yes, in a prototype or project", "PS11": "alex@example.com", "PS12": "Yes"})
+        fill_choices(page, {"PS5a": "AWS", "PS6": "alex@example.com", "PS7": "Yes"})
         page.click("#next")
         page.wait_for_selector("text=Check your e-mail")
         link = [w for w in get("/_mail")[-1]["body"].split() if "survey.html?t=" in w][0]

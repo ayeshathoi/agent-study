@@ -3,10 +3,10 @@ const assert = require("assert");
 const { load } = require("./mock_gas");
 
 const GOOD = {
-  PS1: "Yes", PS2: "United States", PS3: "Software developer", PS4: "About weekly", PS5: ["AWS"], PS6: ["IAM roles"],
-  PS7: "s3:GetObject", PS8: "Resource", PS9: "3–5", PS10: "Yes, in production", PS11: "dana@acme-corp.com", PS12: "Yes",
+  PS1: "Yes", PS3: "Software developer", PS4: "About weekly", PS5: ["AWS", "Google Cloud"], PS5a: "AWS",
+  PS6: "dana@acme-corp.com", PS7: "Yes",
 };
-const META = { knowledgeSeconds: 20, totalSeconds: 150, pasteBlocked: 0, copyBlocked: 0, awayMs: 0 };
+const META = { totalSeconds: 150, pasteBlocked: 0, copyBlocked: 0, awayMs: 0 };
 const tokenFrom = (m) => /survey\.html\?t=([A-Za-z0-9]+)/.exec(m.body)[1];
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("ok -", name); }
@@ -30,18 +30,21 @@ test("prescreen rules", () => {
   const g = load();
   const ev = (over, meta) => g.ctx.evaluatePrescreen(Object.assign({}, GOOD, over), meta || META);
   assert.ok(ev({}).eligible);
-  assert.deepStrictEqual(Array.from(ev({ PS7: "s3:ReadObject" }).reasons), ["knowledge_ps7"]);
-  assert.deepStrictEqual(Array.from(ev({ PS5: ["Microsoft Azure"] }).reasons), ["no_aws"]);
-  assert.deepStrictEqual(Array.from(ev({ PS12: "No" }).reasons), ["no_ai_pledge"]);
-  assert.deepStrictEqual(Array.from(ev({ PS6: ["IAM Policy Relay"] }).flags), ["fictitious_feature"]);
-  assert.deepStrictEqual(Array.from(ev({}, { knowledgeSeconds: 3 }).flags), ["fast_knowledge"]);
+  assert.ok(ev({ PS5: ["Microsoft Azure"], PS5a: "Microsoft Azure" }).eligible);   // any of the four platforms
+  assert.ok(ev({ PS5: ["Oracle Cloud (OCI)", "Other"], PS5a: "Oracle Cloud (OCI)" }).eligible);
+  assert.deepStrictEqual(Array.from(ev({ PS5: ["Other"], PS5a: undefined }).reasons), ["no_supported_platform"]);
+  assert.deepStrictEqual(Array.from(ev({ PS5a: "Microsoft Azure" }).reasons), ["platform_choice"]);   // not selected in PS5
+  assert.deepStrictEqual(Array.from(ev({ PS4: "Never" }).reasons), ["no_policy_work"]);
+  assert.deepStrictEqual(Array.from(ev({ PS7: "No" }).reasons), ["no_ai_pledge"]);
+  assert.deepStrictEqual(Array.from(ev({ PS3: "Intern" }).flags), ["student_or_intern"]);
+  assert.ok(ev({ PS3: "Student" }).eligible);
 });
 
 test("ineligible response stores no address and gives a generic message", () => {
   const g = load();
-  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS8: "Action" }), meta: META });
+  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS4: "Never" }), meta: META });
   assert.strictEqual(r.status, "ineligible");
-  assert.ok(!/PS8|Resource/.test(r.message));
+  assert.ok(!/PS4|Never/.test(r.message));
   assert.strictEqual(g.table(g.contactsId(), "Contacts").length, 0);
   assert.ok(!JSON.stringify(g.table(g.dataId, "Prescreen")).includes("acme-corp"));
   assert.strictEqual(g.mail.length, 0);
@@ -99,7 +102,7 @@ test("eligible -> e-mail -> start -> save -> trace -> submit", () => {
 
 test("flagged registrations are held for review, then approved", () => {
   const g = load();
-  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: ["IAM roles", "IAM Policy Relay"] }), meta: META });
+  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: "info@acme-corp.com" }), meta: META });
   assert.strictEqual(r.status, "review");
   assert.strictEqual(g.mail.length, 0);
   const pid = g.table(g.contactsId(), "Contacts")[0].pid;
@@ -109,7 +112,7 @@ test("flagged registrations are held for review, then approved", () => {
 
 test("rejects consumer addresses and expired tokens", () => {
   const g = load({ props: { TOKEN_TTL_HOURS: "-1" } });
-  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "dana@gmail.com" }), meta: META }).reason, "free_consumer_domain");
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: "dana@gmail.com" }), meta: META }).reason, "free_consumer_domain");
   g.post({ action: "prescreen", answers: GOOD, meta: META });
   assert.strictEqual(g.post({ action: "start", token: tokenFrom(g.mail[0]) }).status, "expired");
 });
@@ -117,13 +120,13 @@ test("rejects consumer addresses and expired tokens", () => {
 test("quotas: organization cap and protected minimum shares", () => {
   const g = load({ props: { TARGET_N: "10" } });   // org cap = 1 of 10
   assert.strictEqual(g.post({ action: "prescreen", answers: GOOD, meta: META }).status, "sent");
-  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "lee@acme-corp.com" }), meta: META });
+  const r = g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: "lee@acme-corp.com" }), meta: META });
   assert.strictEqual(r.reason, "quota_organization");
   const q = g.ctx.quotaReason;
-  const stats = { total: 7, byDomain: {}, industry: 7, agentExp: 1, policy3y: 7 };
-  // 10 places, 35% agent experience = 4 needed, 1 so far, 3 places left -> non-experienced refused
-  assert.strictEqual(q(stats, "x.com", "industry", false, true, 10), "quota_agent_experience");
-  assert.strictEqual(q(stats, "x.com", "industry", true, true, 10), null);
+  // 10 places, 70% industry = 7 needed, 4 so far, 3 places left -> academic refused
+  const stats = { total: 7, byDomain: {}, industry: 4, agentExp: 0, policy3y: 0 };
+  assert.strictEqual(q(stats, "x.edu", "academic", false, false, 10), "quota_academic");
+  assert.strictEqual(q(stats, "x.com", "industry", false, false, 10), null);   // experience quotas no longer apply
   assert.strictEqual(q({ total: 10, byDomain: {}, industry: 10, agentExp: 10, policy3y: 10 }, "x.com", "industry", true, true, 10), "quota_full");
 });
 
@@ -175,9 +178,9 @@ test("malformed requests", () => {
 
 test("test address: unlimited registrations, .edu accepted, rows labelled test, no quota use", () => {
   const g = load({ props: { TARGET_N: "10" } });
-  const T = Object.assign({}, GOOD, { PS11: "amostofa@umass.edu", PS6: ["IAM roles", "IAM Policy Relay"] });
+  const T = Object.assign({}, GOOD, { PS6: "amostofa@umass.edu" });
   for (let i = 0; i < 3; i++) {
-    const r = g.post({ action: "prescreen", answers: T, meta: { knowledgeSeconds: 2 } });
+    const r = g.post({ action: "prescreen", answers: T, meta: { pasteBlocked: 2 } });
     assert.strictEqual(r.status, "sent", JSON.stringify(r));   // flags that would hold a real registration are ignored
     const s = g.post({ action: "start", token: tokenFrom(g.mail[g.mail.length - 1]) });
     assert.strictEqual(g.post({ action: "submit", session: s.session, summary: {} }).status, "ok");
@@ -187,21 +190,21 @@ test("test address: unlimited registrations, .edu accepted, rows labelled test, 
   assert.ok(g.table(g.dataId, "Sessions").every((r) => r.flags.split(",").includes("test")));
   assert.strictEqual(new Set(pre.map((r) => r.pid)).size, 3);
   // an ineligible answer set from the test address is explained and continues; from anyone else it is refused
-  const bad = Object.assign({}, T, { PS7: "s3:ReadObject", PS2: "Other" });
+  const bad = Object.assign({}, T, { PS4: "Never", PS5: ["Other"], PS5a: undefined });
   const rt = g.post({ action: "prescreen", answers: bad, meta: META });
-  assert.strictEqual(rt.status, "sent"); assert.ok(/knowledge_ps7/.test(rt.message) && /country/.test(rt.message), rt.message);
-  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, bad, { PS11: "kim@cs.umass.edu" }), meta: META }).status, "ineligible");
+  assert.strictEqual(rt.status, "sent"); assert.ok(/no_policy_work/.test(rt.message) && /no_supported_platform/.test(rt.message), rt.message);
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, bad, { PS6: "kim@cs.umass.edu" }), meta: META }).status, "ineligible");
   // a real .edu address is accepted normally and is not blocked by the test rows
-  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "lee@cs.umass.edu" }), meta: META }).status, "sent");
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: "lee@cs.umass.edu" }), meta: META }).status, "sent");
   // with TEST_EMAILS cleared, the address is treated like anyone else's
   g.props.TEST_EMAILS = "none";
-  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "amostofa@umass.edu" }), meta: META }).status, "sent");
-  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: "amostofa@umass.edu" }), meta: META }).status, "sent");   // resend while pending
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: "amostofa@umass.edu" }), meta: META }).status, "sent");
+  assert.strictEqual(g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: "amostofa@umass.edu" }), meta: META }).status, "sent");   // resend while pending
 });
 
 
 function finishOne(g, email) {
-  g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS11: email }), meta: META });
+  g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS6: email }), meta: META });
   const token = tokenFrom(g.mail[g.mail.length - 1]);
   const s = g.post({ action: "start", token });
   g.post({ action: "save", session: s.session, page: "consent", answers: { C1: "I agree" } });
@@ -225,7 +228,7 @@ test("declining after the debriefing deletes answers and traces, payment status 
 
 test("retention rules: old ineligible screening, expired unfinished sessions, undecided submissions", () => {
   const g = load();
-  g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS8: "Action" }), meta: META });   // ineligible
+  g.post({ action: "prescreen", answers: Object.assign({}, GOOD, { PS4: "Never" }), meta: META });   // ineligible
   const a = finishOne(g, "ana@acme-corp.com");     // will expire unfinished
   const b = finishOne(g, "ben@other-corp.com");    // finishes, never chooses
   g.post({ action: "submit", session: b.s.session, summary: {} });

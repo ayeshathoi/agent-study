@@ -7,30 +7,21 @@
   const agree5 = ["Strongly disagree", "Somewhat disagree", "Neither agree nor disagree", "Somewhat agree", "Strongly agree"];
 
   // ------------------------------------------------------------------ prescreener (PS1–PS12)
+  const PLATFORMS = ["AWS", "Microsoft Azure", "Google Cloud", "Oracle Cloud (OCI)"];
   const PRESCREEN = [
     { id: "PS1", type: "radio", q: "Are you 18 years of age or older?", options: ["Yes", "No"] },
-    { id: "PS2", type: "select", q: "In which country do you currently live?", options: C.allowedCountries },
     { id: "PS3", type: "radio", q: "Which best describes your current role?",
       options: ["Software developer", "DevOps or platform engineer", "Site reliability engineer", "Cloud architect",
-                "Security engineer", "Data or ML engineer", "Student", "Other"], other: true },
+                "Security engineer", "Data or ML engineer", "Intern", "Student", "Other"], other: true },
     { id: "PS4", type: "radio", q: "In the past 12 months, how often have you written, edited or reviewed cloud permission policies (for example, IAM policies, roles or bucket policies)?",
       options: ["Never", "Once or twice", "About monthly", "About weekly", "Daily"] },
     { id: "PS5", type: "checkbox", q: "On which cloud platforms have you configured permissions? Select all that apply.",
-      options: ["AWS", "Microsoft Azure", "Google Cloud", "IBM Cloud", "Oracle Cloud", "Other", "None"], exclusive: ["None"] },
-    { id: "PS6", type: "checkbox", q: "Which of the following AWS features have you used? Select all that apply.",
-      options: ["IAM roles", "Customer-managed policies", "S3 bucket policies", "IAM Access Analyzer", "Permission boundaries",
-                "IAM Policy Relay", "None of these"], exclusive: ["None of these"], shuffle: true },
-    { id: "PS7", type: "radio", knowledge: true, q: "A Lambda function must read files from one S3 bucket. Which action does it need?",
-      options: ["s3:GetObject", "s3:ReadObject", "s3:FetchFile", "s3:Download"], shuffle: true },
-    { id: "PS8", type: "radio", knowledge: true, q: "In an AWS IAM policy statement, which element lists the ARNs that the actions apply to?",
-      options: ["Effect", "Action", "Resource", "Principal"] },
-    { id: "PS9", type: "radio", q: "For how many years have you written or reviewed cloud permission policies?",
-      options: ["Less than 1", "1–2", "3–5", "6–10", "More than 10"] },
-    { id: "PS10", type: "radio", q: "Have you built, deployed or secured software in which an AI agent calls cloud APIs or tools?",
-      options: ["Yes, in production", "Yes, in a prototype or project", "No"] },
-    { id: "PS11", type: "email", q: "Your work or institutional e-mail address",
+      options: PLATFORMS.concat(["Other", "None"]), exclusive: ["None"] },
+    { id: "PS5a", type: "radio", q: "In which platform would you like to complete the tasks?",
+      help: "You will write permission policies in this platform's format.", options: PLATFORMS },
+    { id: "PS6", type: "email", q: "Your work or institutional e-mail address",
       help: "We send a one-time confirmation link to this address. Personal addresses (Gmail, Outlook, etc.) are not accepted. Your address is stored separately from your answers and deleted after payment." },
-    { id: "PS12", type: "radio", q: "The study must be completed from your own knowledge, without AI tools or help from others. Do you agree?",
+    { id: "PS7", type: "radio", q: "The study must be completed from your own knowledge, without AI tools or help from others. Do you agree?",
       options: ["Yes", "No"] },
   ];
 
@@ -39,7 +30,7 @@
   const CONSENT_DOC = `<p class="muted">University of Massachusetts Amherst · Consent Document for Participation in a Research Study</p>
 <p><b>Study title:</b> How Developers Set Up Cloud Permissions<br><b>Researchers:</b> Ayesha Binte Mostofa, PhD student, and Dr. Pubali Datta, Principal Investigator, Manning College of Information and Computer Sciences<br><b>Contact:</b> ${C.contactEmail}</p>
 <h2>What is this study about?</h2><p>We are studying how software developers set up permissions for cloud applications. Some details of the study will be explained at the end, after you have answered the questions.</p>
-<h2>Who can take part?</h2><p>Adults who write or review AWS permission policies in their work and who passed the screening questions.</p>
+<h2>Who can take part?</h2><p>Adults who write or review cloud permission policies on AWS, Microsoft Azure, Google Cloud or Oracle Cloud and who passed the screening questions.</p>
 <h2>What will I be asked to do?</h2><p>The survey takes about ${C.minutes} minutes on a computer. You will:</p>
 <ul><li>answer questions about your background;</li><li>read short descriptions of cloud jobs, write the permission policy you would use for each and explain it;</li><li>review policies written by a fictional teammate;</li><li>answer open questions about how you think about permissions.</li></ul>
 <p>At the end you will read more about the study and choose whether to submit your answers.</p>
@@ -224,6 +215,6 @@
 <h2>If you have concerns</h2><p>If anything about this study has upset you, or you have questions or concerns, please contact the researchers above. For questions about your rights as a research participant, contact the UMass Amherst Human Research Protection Office at ${C.hrpoContact}.</p>
 <p><b>Please do not share</b> the purpose of this study with others who may take part until ${C.endDate}, so that their answers are not affected.</p>`;
 
-  window.STUDY_CONTENT = { PRESCREEN, CONSENT_DOC, CONSENT, BACKGROUND, DEFINITION_TEXT, DEFINITION, SCENARIOS: S, POLICY_TEMPLATE, MM, POST, DEBRIEF, CANARY, CANARY_WORD,
+  window.STUDY_CONTENT = { PLATFORMS, PRESCREEN, CONSENT_DOC, CONSENT, BACKGROUND, DEFINITION_TEXT, DEFINITION, SCENARIOS: S, POLICY_TEMPLATE, MM, POST, DEBRIEF, CANARY, CANARY_WORD,
   };
 })();
